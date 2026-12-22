@@ -275,6 +275,13 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
   .pp h2{font-size:18px;margin:0 0 2px}
   .pp p{margin:0 0 8px;font-size:12px}
   table.g td{height:46px}
+  table.m.big{width:100%;font-size:14px;margin-top:6px}
+  table.m.big th,table.m.big td{padding:3px 1px;border-color:#999}
+  table.m.big td{height:44px}
+  table.m.big tr{break-inside:avoid}
+  table.m.big thead th small{display:block;font-size:8.5px;font-weight:400}
+  table.m.big td small{display:block;font-size:10px;font-weight:400}
+  table.m.big th,table.m.big td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   table.g td.cell{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   table.tt{font-size:11px;margin-top:8px}
   .kkey{margin-top:8px;break-inside:avoid}.kkey h3{font-size:14px;margin-bottom:4px}.kkey .kg{columns:2}.kkey .kr{font-size:12px;padding:3px 6px;grid-template-columns:54px minmax(0,1fr) minmax(0,1.9fr);-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1082,12 +1089,12 @@ function teacherHTML(O,tid){const U=unitHead(),t=tch(tid);
     {const o=daySlots({tpl:S.templates[0]?.id},d,1).open;if(o)items.push({s:o.s,e:o.e,rest:true,cls:"rest",title:`${o.label} ${tm(o.s,o.e)}`,html:esc(o.label.split(/\s+/).pop()),short:esc(o.label.split(/\s+/).pop())})}
     h+=`<tr><th class="dh">${esc(day.n)}${openTag(d)}</th>${unitRow(items,d,U,(dd,s,e)=>blockedAt(dd,s,e)||offAt(t,dd,s,e),false)}</tr>`});
   return h+"</tbody></table>"}
-function masterHTML(O){if(!S.classes.length)return`<p class="muted">Belum ada kelas.</p>`;const U=unitHead();
-  let h=`<table class="m"><thead><tr><th rowspan="2">Kelas</th>`+S.days.map(d=>`<th colspan="${U.NU}" class="dsep">${esc(d.n)}</th>`).join("")+`</tr><tr>${S.days.map(()=>U.h).join("")}</tr></thead><tbody>`;
+function masterHTML(O,only){if(!S.classes.length)return`<p class="muted">Belum ada kelas.</p>`;const U=unitHead(),big=only!=null,days=S.days.map((_,d)=>d).filter(d=>!big||d===only);
+  let h=`<table class="m${big?" big":""}"><thead><tr><th rowspan="2">Kelas</th>`+days.map(d=>`<th colspan="${U.NU}" class="dsep">${esc(S.days[d].n)}</th>`).join("")+`</tr><tr>${days.map(()=>U.h).join("")}</tr></thead><tbody>`;
   for(const c of S.classes){h+=`<tr><th class="cn" data-goc="${c.id}">${esc(c.name)}</th>`;
-    S.days.forEach((_,d)=>{const sl=O.slotsC(c.id,d),items=[];
+    days.forEach(d=>{const sl=O.slotsC(c.id,d),items=[];
       for(const k of O.ss.filter(s=>s.a.cls===c.id&&O.IV[s.k]?.d===d).map(s=>s.k)){const s=O.byK[k],v=O.IV[k],su=sub(s.a.subj);
-        items.push({s:v.s,e:v.e,color:su.color,attrs:`data-goc="${c.id}"`,title:`${desc(s)} ${tm(v.s,v.e)}`,html:esc(su.code),short:esc(su.code)})}
+        items.push({s:v.s,e:v.e,color:su.color,attrs:`data-goc="${c.id}"`,title:`${desc(s)} ${tm(v.s,v.e)}`,html:esc(su.code)+(big?`<small>${esc(tcodes(s.a))}</small>`:""),short:esc(su.code)})}
       if(sl.open)items.push({s:sl.open.s,e:sl.open.e,rest:true,cls:"rest",title:`${sl.open.label} ${tm(sl.open.s,sl.open.e)}`,html:esc(sl.open.label.charAt(0)),short:esc(sl.open.label.charAt(0))});
       if(sl.rehat&&sl.rehat.e>sl.rehat.s)items.push({s:sl.rehat.s,e:sl.rehat.e,rest:true,cls:"rest",title:`Rehat ${tm(sl.rehat.s,sl.rehat.e)}`,html:"R",short:"R"});
       if(sl.tutup)items.push({s:sl.tutup.s,e:sl.tutup.e,rest:true,cls:"rest",title:`${sl.tutup.label} ${tm(sl.tutup.s,sl.tutup.e)}`,html:esc(sl.tutup.label.charAt(0)),short:esc(sl.tutup.label.charAt(0))});
@@ -1130,7 +1137,7 @@ function printPages(mode,ids){const O=buildOcc();
   $("#printArea").innerHTML=ids.map(id=>{const nm=mode==="guru"?tch(id).name:cls(id).name;
     return`<div class="pp"><div class="pph">${logoHead()}<div><h2>${esc(S.school)} – Jadual Waktu ${mode==="guru"?"Guru":"Kelas"}: ${esc(nm)}</h2>${gkLine(mode,id)}<p>Dicetak ${new Date().toLocaleDateString("ms-MY")}</p></div></div>${mode==="guru"?teacherHTML(O,id)+legendTable(mode,id):classHTML(O,id,false)+classKey(id)}</div>`}).join("");
   setTimeout(()=>window.print(),50)}
-$("#btnPrint").onclick=()=>{if(view.m==="induk"){$("#printArea").innerHTML=`<div class="pp"><div class="pph">${logoHead()}<h2>${esc(S.school)} – Jadual Induk</h2></div>${masterHTML(buildOcc())}</div>`;setTimeout(()=>window.print(),50)}else if(view.id)printPages(view.m,[view.id])};
+$("#btnPrint").onclick=()=>{if(view.m==="induk"){const O=buildOcc();$("#printArea").innerHTML=S.days.map((x,d)=>`<div class="pp"><div class="pph">${logoHead()}<h2>${esc(S.school)} – Jadual Induk: ${esc(x.n)}</h2></div>${masterHTML(O,d)}</div>`).join("");setTimeout(()=>window.print(),50)}else if(view.id)printPages(view.m,[view.id])};
 $("#btnPrintCls").onclick=()=>S.classes.length&&printPages("kelas",S.classes.map(c=>c.id));
 $("#btnPrintTch").onclick=()=>S.teachers.length&&printPages("guru",S.teachers.map(t=>t.id));
 $("#btnCsv").onclick=()=>{const O=buildOcc(),q=v=>`"${String(v).replace(/"/g,'""')}"`;const rows=[];
