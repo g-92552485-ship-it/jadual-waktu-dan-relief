@@ -1259,7 +1259,7 @@ function parseRoz(buf){
     else if(d[r]===0&&I(r+1)===-1&&I(r+5)===0&&I(r+9)===-1){const id=I(p-54);if(id>=0&&id<500&&!subs.has(id))subs.set(id,{name,code:short})}
   }
   // rekod beban: [subjek][senarai kumpulan][senarai guru][senarai minggu] diikuti penanda tetap
-  const tail=p=>zero(p,8)&&I(p+8)===-1&&I(p+12)===-1&&I(p+16)===0&&I(p+20)===-1;
+  const tail=p=>zero(p,8)&&I(p+8)===-1&&I(p+12)===-1&&(I(p+16)===0||I(p+16)===-1)&&I(p+20)===-1;
   for(let q=200;q+24<N;q++){if(!tail(q))continue;
     for(let s=q-16;s>q-200&&s>=21;s--){const sj=I(s);if(!subs.has(sj))continue;let p=s+4;const L=[];
       for(let l=0;l<3;l++){const n=I(p);if(n<0||n>12)break;const a=[];for(let j=0;j<n;j++)a.push(I(p+4+4*j));L.push(a);p+=4+4*n}
