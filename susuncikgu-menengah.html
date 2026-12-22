@@ -771,6 +771,24 @@ function repairGen(){const before=JSON.parse(JSON.stringify(S.place));let out=0;
   for(const k of un)if(placeR(k,2,new Set(),performance.now()+3000)||placeR(k,3,new Set(),performance.now()+5000))ok++;
   const O=buildOcc(),moved=Object.keys(S.place).filter(k=>!before[k]||before[k].d!==S.place[k].d||before[k].p!==S.place[k].p).filter(k=>O.byK[k]);
   return{out,left:un.length-ok,moved:moved.map(k=>{const s=O.byK[k],v=O.IV[k];return`${sub(s.a.subj).code} ${cls(s.a.cls).name} → ${S.days[v.d].n} ${tm(v.s,v.se)}`})}}
+// Jika penjana masih tertinggal sesi: alihkan sesi lain yang tidak dikunci untuk beri ruang (peraturan sama seperti dynBad)
+async function fillLeft(ms){
+  const left=()=>sessions().filter(x=>!S.place[x.k]),cost=L=>L.reduce((m,x)=>m+x.len,0);
+  let best=JSON.stringify(S.place),bc=cost(left());const t0=performance.now();
+  for(let it=1;bc&&performance.now()-t0<ms;it++){
+    const Q=left();if(!Q.length)break;const s=Q[Math.random()*Q.length|0],O=buildOcc(),c=cls(s.a.cls);let pick=null,ps=1e9;
+    for(let d=0;d<ND();d++){const sl=daySlots(c,d);for(let p=0;p<sl.length;p++){if(staticBad(s,d,p,sl))continue;
+      const S0=sl[p].s,E0=extEnd(sl,p,s.len),ig=new Set();
+      for(let i=0;i<s.len;i++)for(const k of O.C[s.a.cls]?.[d+"-"+(p+i)]||[])ig.add(k);
+      for(const id of tids(s.a))for(const k of O.TI[id]?.[d]||[]){const v=O.IV[k];if(v.s<E0&&S0<v.e)ig.add(k)}
+      let why=dynBad(O,s,d,p,ig);
+      for(let g=0;why&&g<4;g++){const near=tids(s.a).flatMap(id=>O.TI[id]?.[d]||[]).filter(k=>!ig.has(k));if(!near.length)break;ig.add(near[Math.random()*near.length|0]);why=dynBad(O,s,d,p,ig)}
+      if(why||[...ig].some(k=>S.place[k]?.lock))continue;
+      const sc=[...ig].reduce((m,k)=>m+O.byK[k].len,0)+Math.random()*3;if(sc<ps){ps=sc;pick={d,p,ig}}}}
+    if(pick){for(const k of pick.ig)delete S.place[k];S.place[s.k]={d:pick.d,p:pick.p,lock:false};
+      const n=cost(left());if(n<bc){bc=n;best=JSON.stringify(S.place)}}
+    if(it%25===0){$("#genProg").textContent=`Mengalih sesi untuk beri ruang…`;await new Promise(r=>setTimeout(r,0))}}
+  S.place=JSON.parse(best);return left().length}
 async function runGen(){
   if(generating)return;const mode=$("#genMode").value;
   if(mode==="repair"){const r=repairGen();save();sel=null;renderAll();
@@ -782,9 +800,9 @@ async function runGen(){
   while(performance.now()-t0<8000){const r=G.attempt();n++;if(!best||r.score<best.score)best=r;
     $("#genProg").textContent=`Percubaan ${n} · terbaik: ${best.un} sesi belum disusun${best.emptyK?`, ${best.emptyK} slot ${S.khas.short} tiada guru`:""}`;if(best.score===0)break;
     await new Promise(r=>setTimeout(r,0))}
-  G.apply(best);const pm=polish();save();generating=false;$("#btnGen").disabled=false;sel=null;renderAll();
-  $("#genProg").textContent=best.un?`Selesai: ${best.un} sesi belum dapat disusun – lihat senarai di bawah jadual`:`✔ Semua ${G.N} sesi berjaya disusun tanpa pertindihan`;
-  toast(best.un?`${best.un} sesi belum disusun`:"Jadual siap tanpa pertindihan")}
+  G.apply(best);const pm=polish();const un=best.un&&mode==="all"?await fillLeft(12000):best.un;save();generating=false;$("#btnGen").disabled=false;sel=null;renderAll();
+  $("#genProg").textContent=un?`Selesai: ${un} sesi belum dapat disusun – lihat senarai di bawah jadual`:`✔ Semua ${G.N} sesi berjaya disusun tanpa pertindihan`;
+  toast(un?`${un} sesi belum disusun`:"Jadual siap tanpa pertindihan")}
 
 /* ---------- tab ---------- */
 let tab="home";
