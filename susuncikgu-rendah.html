@@ -392,6 +392,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
       <div class="row">
         <button class="btn" id="btnExport">⬇ Eksport sandaran (.json)</button>
         <label class="btn">⬆ Import sandaran<input type="file" id="fileImport" accept=".json" hidden></label>
+        <label class="btn">⬆ Import fail aSc (.roz)<input type="file" id="rozFile" accept=".roz" hidden></label>
         <button class="btn acc" id="btnDemo">Muat contoh data SK</button>
         <button class="btn del" id="btnWipe">Padam semua data</button>
       </div>
@@ -1220,6 +1221,63 @@ function demo(){const s=blank();s.blocked={"0-0":"PER"};
   const dbl=new Set(["PJ","PSV","RBT"]);
   for(let n=1;n<=6;n++)for(const[sj,w]of Object.entries(n===1?Y1:n<=3?T1:T2))s.assigns.push({id:"a"+n+sj,cls:"c"+n,subj:"s"+sj,tch:"t"+who(sj,n),n:w,nd:dbl.has(sj)||(sj==="SN"&&n>3)?Math.floor(w/2):0});
   return s}
+
+/* ---------- import aSc Timetables (.roz) ---------- */
+// Format tertutup aSc; dibaca berdasarkan struktur yang diperhatikan. Hanya guru, kelas, subjek dan beban diambil.
+function parseRoz(buf){
+  const d=new Uint8Array(buf),V=new DataView(buf),N=d.length;
+  if(N<20||String.fromCharCode(...d.slice(5,10))!=="ASCTT")throw new Error("Bukan fail aSc Timetables (.roz)");
+  const I=p=>p>=0&&p+4<=N?V.getInt32(p,true):-1;
+  const txt=new TextDecoder("windows-1252");
+  const str=p=>{let n=d[p++];if(n===255){n=d[p]|d[p+1]<<8;p+=2}return[txt.decode(d.subarray(p,p+n)).trim(),p+n]};
+  const zero=(p,n)=>{for(let i=0;i<n;i++)if(d[p+i]!==0)return false;return true};
+  const subs=new Map(),teachers=[],classes=[],lessons=[];
+  for(let i=0;i+27<N;i++){
+    if(!(d[i+9]===0&&d[i+10]===1&&d[i+11]===0&&zero(i+20,7)&&d[i+27]===2))continue;
+    const p=i+27;const[name,q]=str(p+1);const[short,r]=str(q);if(!name)continue;
+    if(name==="CLASSTT"){const[nm,a]=str(r+0);const k=I(a+5);if(!short||k<1||k>60)continue;
+      const gids=[];for(let j=0;j<k;j++)gids.push(I(a+9+4*j));classes.push({name:short,gids})}
+    else if(zero(r,14))teachers.push({name,code:short});
+    else if(d[r]===0&&I(r+1)===-1&&I(r+5)===0&&I(r+9)===-1){const id=I(p-54);if(id>=0&&id<500&&!subs.has(id))subs.set(id,{name,code:short})}
+  }
+  // rekod beban: [subjek][senarai kumpulan][senarai guru][senarai minggu] diikuti penanda tetap
+  const tail=p=>zero(p,8)&&I(p+8)===-1&&I(p+12)===-1&&I(p+16)===0&&I(p+20)===-1;
+  for(let q=200;q+24<N;q++){if(!tail(q))continue;
+    for(let s=q-16;s>q-200&&s>=21;s--){const sj=I(s);if(!subs.has(sj))continue;let p=s+4;const L=[];
+      for(let l=0;l<3;l++){const n=I(p);if(n<0||n>12)break;const a=[];for(let j=0;j<n;j++)a.push(I(p+4+4*j));L.push(a);p+=4+4*n}
+      if(L.length<3||p!==q)continue;const[g,t,w]=L;
+      if(!g.length||!w.length||!g.every(x=>x>=0&&x<2000)||!t.every(x=>x>=0&&x<teachers.length))continue;
+      const len=I(s-21)+1,count=I(s-17);
+      if(len>=1&&len<=8&&count>=0&&count<=60)lessons.push({sj,g,t,len,count});break}}
+  return{subs,teachers,classes,lessons}}
+
+function rozToData(R){
+  const clsOf=g=>R.classes.findIndex(c=>c.gids.includes(g));
+  const out={teachers:[],classes:[],subjects:[],assigns:[],nota:[]};
+  let tiadaGuru=0,gabung=0,lebih=0;const A=new Map(),usedT=new Set(),usedC=new Set(),usedS=new Set();
+  for(const l of R.lessons){const su=R.subs.get(l.sj);
+    if(!l.count||/^(rehat|perhimpunan)/i.test(su.name))continue;
+    if(!l.t.length){tiadaGuru++;continue}
+    const cs=[...new Set(l.g.map(clsOf).filter(i=>i>=0))];if(!cs.length)continue;
+    if(cs.length>1)gabung++;if(l.t.length>2)lebih++;
+    for(const c of cs){const k=[c,l.sj,l.t[0],l.t[1]??""].join("|");const a=A.get(k)||{c,sj:l.sj,t:l.t[0],co:l.t[1],n:0,nd:0};
+      a.n+=l.len*l.count;if(l.len===2)a.nd+=l.count;A.set(k,a);usedC.add(c);usedS.add(l.sj);l.t.slice(0,2).forEach(x=>usedT.add(x))}}
+  R.teachers.forEach((t,i)=>out.teachers.push({id:"rt"+i,name:t.name,code:t.code||t.name.slice(0,4),maxDay:10,off:[]}));
+  R.classes.forEach((c,i)=>{if(usedC.has(i))out.classes.push({id:"rc"+i,name:c.name,maxP:0})});
+  [...usedS].sort((a,b)=>a-b).forEach((id,i)=>{const s=R.subs.get(id);out.subjects.push({id:"rs"+id,code:s.code||s.name,name:s.name,color:PAL[i%PAL.length],khas:/pembentukan/i.test(s.name)})});
+  let i=0;for(const a of A.values())out.assigns.push({id:"ra"+i++,cls:"rc"+a.c,subj:"rs"+a.sj,tch:"rt"+a.t,co:a.co!=null?"rt"+a.co:"",n:a.n,nd:a.nd});
+  if(tiadaGuru)out.nota.push(`${tiadaGuru} baris tanpa guru tidak diimport`);
+  if(gabung)out.nota.push(`${gabung} kelas gabungan dipecahkan ikut kelas – semak`);
+  if(lebih)out.nota.push(`${lebih} baris ada lebih 2 guru – hanya 2 diambil`);
+  return out}
+$("#rozFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const D=rozToData(parseRoz(await f.arrayBuffer()));
+    if(!D.assigns.length)throw new Error("Tiada beban tugas dapat dibaca daripada fail ini");
+    if(!confirm(`Dibaca: ${D.teachers.length} guru, ${D.classes.length} kelas, ${D.subjects.length} subjek, ${D.assigns.length} baris beban.\n${D.nota.join("\n")}\n\nIni akan MENGGANTI guru, kelas, subjek, beban dan jadual sedia ada. Tetapan masa kekal. Teruskan?`))return;
+    for(const c of D.classes)c.tpl=guessTpl(c.name);
+    Object.assign(S,{teachers:D.teachers,classes:D.classes,subjects:D.subjects,assigns:D.assigns,place:{},relief:{}});
+    save();renderAll();toast("Import selesai – semak beban di tab 2, kemudian Jana Jadual")}
+  catch(err){console.error(err);alert("Tidak dapat import: "+err.message)}};
 
 {const f=$("#seller");f.hidden=false;f.innerHTML=`© 2026 ${esc(SELLER.nama)}<br>Ada masalah? Hubungi <a href="https://wa.me/6${SELLER.telefon}" target="_blank" rel="noopener">${esc(SELLER.telefon)}</a>`}
 showTab("home");

@@ -16,6 +16,11 @@ Selepas mencuba, tekan **Padam semua data**.
 4. **Semakan**: periksa pertindihan dan beban guru.
 5. **Jadual Relief**: pilih tarikh dan guru tidak hadir, cadang pengganti, kemudian cetak.
 
+## Import daripada aSc Timetables (versi rendah)
+Tetapan → **Import fail aSc (.roz)**. Yang diambil: guru, kelas, subjek dan beban tugas.
+Masa persekolahan dan susunan waktu dalam aSc **tidak** diambil; semak Tetapan dan beban, kemudian Jana Jadual.
+Import menggantikan data sedia ada, jadi eksport sandaran dahulu.
+
 ## Penting
 - Data disimpan dalam pelayar komputer itu sahaja. Eksport sandaran (.json) selalu.
 - Sistem ini untuk satu komputer. Untuk pindah ke komputer lain, guna Eksport dan Import sandaran.
