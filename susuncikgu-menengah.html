@@ -531,10 +531,10 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const uid=()=>Math.random().toString(36).slice(2,9);
 const byId=(arr,id)=>arr.find(x=>x.id===id);
 
-const DEF_TPL=[{id:"m23",name:"Tingkatan 2–3",rehatAfter:6,rehatMin:20,khasMin:0,pDay:"13,13,13,13,9",sDay:"08:00,07:30,07:30,07:30,07:45",rDay:"5,6,6,6,5"},
-  {id:"t1",name:"Tingkatan 1",rehatAfter:5,rehatMin:20,khasMin:0,pDay:"13,13,13,13,8",sDay:"08:00,07:45,07:45,07:45,08:00",rDay:"5,5,5,5,4"},
-  {id:"ma",name:"Tingkatan 4–5",rehatAfter:7,rehatMin:20,khasMin:0,pDay:"13,13,13,13,9",sDay:"08:00,07:30,07:30,07:30,07:45",rDay:"6,7,7,7,6"}];
-const DEF_DAYS=[{n:"Isnin",p:13,om:30,ol:"Perhimpunan"},{n:"Selasa",p:13,ol:"PK"},{n:"Rabu",p:13,ol:"PK"},{n:"Khamis",p:13,ol:"PK"},{n:"Jumaat",p:9,om:15,ol:"Yasin"}];
+const DEF_TPL=[{id:"m23",name:"Tingkatan 2–3",rehatAfter:6,rehatMin:20,khasMin:0,pDay:"13,13,13,13,9",sDay:"08:00,07:30,07:30,07:30,07:40",rDay:"5,6,6,6,5"},
+  {id:"t1",name:"Tingkatan 1",rehatAfter:5,rehatMin:20,khasMin:0,pDay:"13,13,13,13,8",sDay:"08:00,07:45,07:45,07:45,07:55",rDay:"5,5,5,5,4",aDay:";;;;Yasin 7:20–7:40 · PK 7:40–7:55"},
+  {id:"ma",name:"Tingkatan 4–5",rehatAfter:7,rehatMin:20,khasMin:0,pDay:"13,13,13,13,9",sDay:"08:00,07:30,07:30,07:30,07:40",rDay:"6,7,7,7,6"}];
+const DEF_DAYS=[{n:"Isnin",p:13,ol:"Perhimpunan"},{n:"Selasa",p:13,ol:"PK"},{n:"Rabu",p:13,ol:"PK"},{n:"Khamis",p:13,ol:"PK"},{n:"Jumaat",p:9,os:"07:20",ol:"Yasin"}];
 function blank(){return{v:2,school:"",start:"07:30",dur:30,
   days:JSON.parse(JSON.stringify(DEF_DAYS)),
   khas:{label:"Slot khas",short:"KHAS",follow:true},templates:JSON.parse(JSON.stringify(DEF_TPL)),
@@ -565,7 +565,7 @@ const tplDayP=(T,d)=>{const v=String(T.pDay||"").split(/[,\s]+/).filter(Boolean)
 // Senarai slot mengajar sehari bagi kelas: {type:'w'|'k', wn, s, e}; .rehat = {s,e,at}
 function daySlots(c,d,maxW){const T=tplOf(c),dur=+S.dur||30;
   const perDay=v=>String(v||"").split(",")[d]?.trim()||"";const own=perDay(T.sDay),ra=+(perDay(T.rDay)||T.rehatAfter);
-  const mw=maxW??Math.min(+S.days[d]?.p||0,tplDayP(T,d),+c?.maxP||99);const sh=own?0:tplShift(T,d);let t=own?toMin(own):tplStart(T)+sh;const out=[];out.rehat=null;if(own?t>toMin(S.start):sh)out.open={s:toMin(S.start),e:t,label:dayOpenLbl(d)};
+  const mw=maxW??Math.min(+S.days[d]?.p||0,tplDayP(T,d),+c?.maxP||99);const sh=own?0:tplShift(T,d);let t=own?toMin(own):tplStart(T)+sh;const out=[];out.rehat=null;const os=toMin(S.days[d]?.os||S.start),al=String(T.aDay||"").split(";")[d]?.trim();if(own?t>os:sh)out.open={s:os,e:t,label:al||dayOpenLbl(d),raw:!!al};
   for(let w=1;w<=mw;w++){
     if(ra>0&&w===ra+1){
       if(+T.khasMin>0){out.push({type:"k",s:t,e:t+(+T.khasMin)});t+=+T.khasMin}
@@ -816,11 +816,11 @@ function tplPreview(T){const sl=daySlots({tpl:T.id},0,Math.max(0,...S.days.map((
   return h.join(" · ")+(sl.length?` · <b>pulang ${fmt(sl.tutup?.e||sl[sl.length-1].e)}</b>`:"")}
 function renderSettings(){
   $("#sSchool").value=S.school;$("#sStart").value=S.start;$("#sDur").value=S.dur;$("#sRun").value=MAXRUN();$("#kLabel").value=S.khas.label;$("#kShort").value=S.khas.short;$("#kFollow").checked=follow();
-  $("#daysTbl").innerHTML=`<tr><th>Hari</th><th>Bil. waktu mengajar (tanpa rehat)</th><th title="Aktiviti sebelum waktu 1 – semua waktu hari itu dianjak">Aktiviti awal</th><th style="width:90px">Minit</th><th></th></tr>`+S.days.map((d,i)=>
-    `<tr><td><input data-day="${i}" data-f="n" value="${esc(d.n)}"></td><td><input type="number" min="0" max="16" data-day="${i}" data-f="p" value="${d.p}"></td><td><input data-day="${i}" data-f="ol" value="${esc(d.ol||"")}" placeholder="cth. Bacaan Yasin"></td><td><input type="number" min="0" max="120" step="5" data-day="${i}" data-f="om" value="${+d.om||0}"></td>
+  $("#daysTbl").innerHTML=`<tr><th>Hari</th><th>Bil. waktu mengajar (tanpa rehat)</th><th style="width:110px" title="Masa aktiviti awal bermula, jika bukan waktu mula sekolah">Aktiviti mula</th><th title="Aktiviti sebelum waktu 1 – semua waktu hari itu dianjak">Aktiviti awal</th><th style="width:90px">Minit</th><th></th></tr>`+S.days.map((d,i)=>
+    `<tr><td><input data-day="${i}" data-f="n" value="${esc(d.n)}"></td><td><input type="number" min="0" max="16" data-day="${i}" data-f="p" value="${d.p}"></td><td><input type="time" data-day="${i}" data-f="os" value="${esc(d.os||"")}"></td><td><input data-day="${i}" data-f="ol" value="${esc(d.ol||"")}" placeholder="cth. Bacaan Yasin"></td><td><input type="number" min="0" max="120" step="5" data-day="${i}" data-f="om" value="${+d.om||0}"></td>
      <td><button class="btn sm del" data-delday="${i}">✕</button></td></tr>`).join("");
   const used=id=>S.classes.filter(c=>tplOf(c).id===id).length;
-  $("#tplTbl").innerHTML=`<tr><th>Nama</th><th style="width:150px" title="Kosong = ikut waktu mula sekolah">Mula (jika lain)</th><th style="width:90px">Rehat selepas waktu ke-</th><th style="width:150px" title="Kosong = terus selepas waktu di sebelah">Rehat pukul (jika lain)</th><th style="width:80px">Minit rehat</th><th style="width:90px">Slot khas sebelum rehat (minit)</th><th style="width:110px" title="Bil. waktu mengajar bagi setiap hari, dipisah koma (kosong = ikut hari)">Waktu ikut hari</th><th style="width:230px" title="Masa mula bagi setiap hari, dipisah koma">Mula ikut hari</th><th style="width:110px" title="Rehat selepas waktu ke- bagi setiap hari, dipisah koma">Rehat ikut hari</th><th style="width:130px" title="Aktiviti selepas waktu terakhir, cth. Penutup">Aktiviti akhir</th><th style="width:80px">Minit akhir</th><th style="width:60px">Kelas</th><th style="width:36px"></th></tr>`+
+  $("#tplTbl").innerHTML=`<tr><th>Nama</th><th style="width:150px" title="Kosong = ikut waktu mula sekolah">Mula (jika lain)</th><th style="width:90px">Rehat selepas waktu ke-</th><th style="width:150px" title="Kosong = terus selepas waktu di sebelah">Rehat pukul (jika lain)</th><th style="width:80px">Minit rehat</th><th style="width:90px">Slot khas sebelum rehat (minit)</th><th style="width:110px" title="Bil. waktu mengajar bagi setiap hari, dipisah koma (kosong = ikut hari)">Waktu ikut hari</th><th style="width:230px" title="Masa mula bagi setiap hari, dipisah koma">Mula ikut hari</th><th style="width:110px" title="Rehat selepas waktu ke- bagi setiap hari, dipisah koma">Rehat ikut hari</th><th style="width:260px" title="Label aktiviti sebelum waktu pertama bagi setiap hari, dipisah koma bertitik (;)">Label aktiviti ikut hari</th><th style="width:130px" title="Aktiviti selepas waktu terakhir, cth. Penutup">Aktiviti akhir</th><th style="width:80px">Minit akhir</th><th style="width:60px">Kelas</th><th style="width:36px"></th></tr>`+
     S.templates.map((T,i)=>`<tr><td><input data-tp="${i}" data-f="name" value="${esc(T.name)}"></td>
     <td><input type="time" data-tp="${i}" data-f="mula" value="${esc(T.mula||"")}"></td>
     <td><input type="number" min="0" max="15" data-tp="${i}" data-f="rehatAfter" value="${T.rehatAfter}"></td>
@@ -830,6 +830,7 @@ function renderSettings(){
     <td><input data-tp="${i}" data-f="pDay" value="${esc(T.pDay||"")}" placeholder="cth. 10,10,9,9,9"></td>
     <td><input data-tp="${i}" data-f="sDay" value="${esc(T.sDay||"")}"></td>
     <td><input data-tp="${i}" data-f="rDay" value="${esc(T.rDay||"")}"></td>
+    <td><input data-tp="${i}" data-f="aDay" value="${esc(T.aDay||"")}"></td>
     <td><input data-tp="${i}" data-f="tutupLbl" value="${esc(T.tutupLbl||"")}" placeholder="cth. Penutup"></td>
     <td><input type="number" min="0" max="120" step="5" data-tp="${i}" data-f="tutupMin" value="${+T.tutupMin||0}"></td>
     <td class="num">${used(T.id)}</td><td><button class="btn sm del" data-deltp="${i}">✕</button></td></tr>
@@ -846,7 +847,7 @@ $("#tab-tetapan").addEventListener("change",e=>{const el=e.target;
   else if(el.id==="sRun")S.maxRun=Math.max(0,+el.value||0);
   else if(el.id==="kLabel")S.khas.label=el.value;else if(el.id==="kShort")S.khas.short=el.value;else if(el.id==="kFollow"){S.khas.follow=el.checked;prune()}
   else if(el.dataset.day!=null){const d=S.days[+el.dataset.day];d[el.dataset.f]=el.dataset.f==="p"?Math.max(0,Math.min(16,+el.value||0)):el.dataset.f==="om"?Math.max(0,Math.min(120,+el.value||0)):el.value}
-  else if(el.dataset.tp!=null){const T=S.templates[+el.dataset.tp],f=el.dataset.f;T[f]=["name","pDay","sDay","rDay","mula","rehatMula","tutupLbl"].includes(f)?el.value:Math.max(0,+el.value||0);
+  else if(el.dataset.tp!=null){const T=S.templates[+el.dataset.tp],f=el.dataset.f;T[f]=["name","pDay","sDay","rDay","aDay","mula","rehatMula","tutupLbl"].includes(f)?el.value:Math.max(0,+el.value||0);
     if(!["name","tutupLbl","tutupMin"].includes(f)){S.classes.filter(c=>tplOf(c).id===T.id).forEach(c=>clearClass(c.id));toast("Pola masa berubah – susunan kelas berkaitan dikosongkan, sila jana semula")}}
   else return;save();renderAll()});
 $("#tab-tetapan").addEventListener("click",e=>{
@@ -1009,7 +1010,7 @@ function classHTML(O,cid,inter){
   const rehTd=d=>{const k=rehKey(d);if(d&&rehKey(d-1)===k)return"";let n=1;while(d+n<ND()&&rehKey(d+n)===k)n++;
     return`<td class="rest" rowspan="${n}">REHAT${k?`<div class="tm">${k}</div>`:""}</td>`};
   S.days.forEach((day,d)=>{h+=`<tr><th class="dh">${esc(day.n)}${V?"":openTag(d,sh(d))}</th>`;const sl=O.slotsC(cid,d),ra=V?sl.rehat?.at:R?.at,reh=()=>V?`<td class="rest">REHAT<div class="tm">${tm(sl.rehat.s,sl.rehat.e)}</div></td>`:rehTd(d);
-    if(V&&sl.open)h=h.replace(/<\/th>$/,`<small class="pre">${esc(sl.open.label)}<br>${tm(sl.open.s,sl.open.e)}</small></th>`);
+    if(V&&sl.open)h=h.replace(/<\/th>$/,`<small class="pre">${esc(sl.open.label)}${sl.open.raw?"":"<br>"+tm(sl.open.s,sl.open.e)}</small></th>`);
     for(let p=0;p<L.length;p++){
       if(R&&ra===p)h+=reh();
       const k=d+"-"+p,ks=G[k]||[],mk=M[k]||"";
