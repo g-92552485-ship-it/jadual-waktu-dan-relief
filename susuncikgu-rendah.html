@@ -294,8 +294,8 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
     <div class="gcrest" id="gCrest"></div>
     <small id="gSchool">Portal Sekolah</small>
     <h1 id="gTitle">Susun<span>Cikgu</span></h1>
-    <p class="gsub">Susun jadual, urus jadual relief dan hantar makluman WhatsApp dalam satu tempat.</p>
-    <div class="gfeat"><span>🗓 Jadual tanpa pertindihan</span><span>🔁 Jadual relief</span><span>💬 WhatsApp</span></div>
+    <p class="gsub">Susun jadual, urus jadual relief dalam satu tempat.</p>
+    <div class="gfeat"><span>🗓 Jadual tanpa pertindihan</span><span>🔁 Jadual relief</span></div>
     <div id="gMsg"></div>
     <button class="gbtn" id="gBtn" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span id="gBtnTxt">Log masuk dengan Google</span></button>
     <button class="glink" id="gSwitch" hidden>Guna akaun lain</button>
@@ -407,7 +407,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
     </div>
     <div class="panel" style="margin-top:16px" id="cloudPanel">
       <h2>☁ Simpanan dalam talian (kongsi data)</h2>
-      <p class="muted" style="margin:0">Bila disambungkan, pentadbir dan penyelaras yang log masuk dengan akaun Google masing-masing akan berkongsi data yang sama: jadual, relief dan no. telefon. Perubahan seorang terus kelihatan pada peranti yang lain.</p>
+      <p class="muted" style="margin:0">Bila disambungkan, pentadbir dan penyelaras yang log masuk dengan akaun Google masing-masing akan berkongsi data yang sama: jadual dan relief. Perubahan seorang terus kelihatan pada peranti yang lain.</p>
       <div id="cfStatus" style="font-weight:600"></div>
       <div class="row"><button class="btn pri" id="cfLogin">Log masuk dengan Google</button><button class="btn" id="cfLogout">Log keluar</button></div>
       <div id="cfAhliBox" hidden>
@@ -509,14 +509,6 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
 
   <!-- ============ SEMAKAN ============ -->
   <section id="tab-ganti" hidden>
-    <details class="panel" id="gPhones" style="margin-bottom:16px">
-      <summary style="cursor:pointer"><h2 style="display:inline">📱 No. WhatsApp guru</h2> <span class="muted" id="gPhCnt"></span></summary>
-      <p class="muted" style="margin:0">Isi <b>sekali sahaja</b>. Nombor disimpan dan digunakan setiap kali hantar jadual ganti. Ia juga ikut sekali dalam fail sandaran.</p>
-      <div class="gab" id="gPhList"></div>
-      <div style="display:grid;gap:6px"><label class="muted" for="gPhPaste">Atau tampal senarai (satu guru sebaris: <b>nama atau kod, nombor</b>), cth. dari Excel:</label>
-        <textarea id="gPhPaste" rows="4" placeholder="AHMAD BIN ALI, 0123456789&#10;GB	0198765432" style="border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surface-2)"></textarea>
-        <div><button class="btn sm pri" id="gPhApply">Isi dari senarai</button></div></div>
-    </details>
     <div class="panel">
       <div class="row" style="justify-content:space-between;align-items:center">
         <h2>Jadual relief</h2>
@@ -529,11 +521,6 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
       <div class="row" style="justify-content:space-between;align-items:center"><h2>Kelas perlu diganti</h2>
         <div class="row"><button class="btn sm acc" id="gAuto">✨ Cadang automatik</button><button class="btn sm" id="gReset">Kosongkan pilihan</button><button class="btn sm" id="gPrint">🖨 Cetak</button></div></div>
       <div class="scroll" id="gRows"></div>
-    </div>
-    <div class="panel" style="margin-top:16px">
-      <div class="row" style="justify-content:space-between;align-items:center"><h2>Hantar melalui WhatsApp</h2><div class="row"><button class="btn sm" id="gCopyAll">Salin mesej kumpulan</button><a class="btn sm wab" id="gWaAll" target="_blank" rel="noopener">WhatsApp kumpulan</a></div></div>
-      <p class="muted" style="margin:0">Tekan butang hijau: WhatsApp dibuka dengan mesej siap ditaip kepada guru relief – tekan <b>Hantar</b> dalam WhatsApp. No. telefon guru diisi di tab 2 atau terus di sini.</p>
-      <div class="wa" id="gWa"></div>
     </div>
     <div class="panel" style="margin-top:16px">
       <h2>Rekod relief bulan ini</h2>
@@ -918,11 +905,10 @@ function classSlots(c,type){let n=0;S.days.forEach((_,d)=>{for(const x of daySlo
 function guessTpl(name){const m=String(name).match(/\d/);const y=m?+m[0]:0;const f=id=>byId(S.templates,id)?.id;
   return(y===1&&f("tpY1"))||(y>=2&&y<=3&&f("tp1"))||(y>=4&&f("tp2"))||S.templates[0].id}
 function renderData(){const dm=demand(),MP=maxDayP();
-  $("#tblTeachers").innerHTML=`<tr><th>Nama</th><th style="width:70px">Kod</th><th style="width:70px">Maks/hari</th><th style="width:70px" title="Guru ini tidak boleh mengajar slot khas (cth. penyelaras PKR)">Bukan guru ${esc(S.khas.short||"slot khas")}</th><th style="width:120px" title="Untuk hantar jadual ganti melalui WhatsApp, cth 0123456789">No. WhatsApp</th><th style="width:110px">Tak tersedia</th><th style="width:60px">Beban</th><th style="width:36px"></th></tr>`+
+  $("#tblTeachers").innerHTML=`<tr><th>Nama</th><th style="width:70px">Kod</th><th style="width:70px">Maks/hari</th><th style="width:70px" title="Guru ini tidak boleh mengajar slot khas (cth. penyelaras PKR)">Bukan guru ${esc(S.khas.short||"slot khas")}</th><th style="width:110px">Tak tersedia</th><th style="width:60px">Beban</th><th style="width:36px"></th></tr>`+
     S.teachers.map(t=>`<tr><td><input data-c="teachers" data-id="${t.id}" data-f="name" value="${esc(t.name)}"></td><td><input data-c="teachers" data-id="${t.id}" data-f="code" value="${esc(t.code)}"></td>
     <td><input type="number" min="1" max="16" data-c="teachers" data-id="${t.id}" data-f="maxDay" value="${t.maxDay||""}"></td>
     <td style="text-align:center"><input type="checkbox" data-c="teachers" data-id="${t.id}" data-f="noKhas" ${t.noKhas?"checked":""}></td>
-    <td><input type="tel" data-c="teachers" data-id="${t.id}" data-f="phone" placeholder="01x…" value="${esc(t.phone||"")}"></td>
     <td><button class="btn sm" data-off="${t.id}">${(t.off||[]).length?(t.off.length+" slot"):"Tetapkan"}</button></td>
     <td class="num">${dm.T[t.id]||0}</td><td><button class="btn sm del" data-del="teachers" data-id="${t.id}">✕</button></td></tr>`).join("")||`<tr><td class="muted">Belum ada guru.</td></tr>`;
   $("#tblClasses").innerHTML=`<tr><th>Nama kelas</th><th style="width:190px">Guru kelas</th><th style="width:170px">Pola masa</th><th style="width:120px">Waktu mengajar maks/hari</th><th style="width:100px">Beban / slot</th><th style="width:36px"></th></tr>`+
@@ -1163,7 +1149,7 @@ const WDN=["ahad","isnin","selasa","rabu","khamis","jumaat","sabtu"];
 function dayOfDate(ds){const w=new Date(ds+"T00:00").getDay();return S.days.findIndex(d=>String(d.n).trim().toLowerCase()===WDN[w])}
 const longDate=ds=>new Date(ds+"T00:00").toLocaleDateString("ms-MY",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 function RELd(ds,mk){const R=(S.relief??={});if(!R[ds]&&mk)R[ds]={absent:{},rows:{},sent:{}};return R[ds]||{absent:{},rows:{},sent:{}}}
-function waNum(p){let x=String(p||"").replace(/\D/g,"");if(!x)return"";if(x.startsWith("0"))x="6"+x;else if(!x.startsWith("6"))x="60"+x;return x}
+
 const tTitle=t=>t?t.name:"?";
 // bilangan waktu ganti seorang guru dalam bulan tarikh ds (atau hari itu sahaja)
 function reliefCount(tid,ds,sameDay){let n=0;const mo=ds.slice(0,7);for(const[k,R]of Object.entries(S.relief||{})){if(sameDay?k!==ds:k.slice(0,7)!==mo)continue;
@@ -1183,20 +1169,10 @@ function gBusy(C,tid,r){const{d,O,ab,rows,val}=C;if(ab[tid]!=null)return"tidak h
 function gScore(C,tid,r,ds){const{d,O,rows,val}=C;const L=(O.TI[tid]?.[d]||[]).map(k=>[O.IV[k].s,O.IV[k].e,O.byK[k].len]);
   for(const o of rows)if(val(o)===tid&&o.k!==r.k)L.push([o.v.s,o.v.e,o.s.len]);const today=L.reduce((a,x)=>a+x[2],0);L.push([r.v.s,r.v.e,r.s.len]);
   const MR=MAXRUN(),run=longestRun(L);return{mon:reliefCount(tid,ds),today,run,bad:MR&&run>MR,sc:reliefCount(tid,ds)*10+today*3+(MR&&run>MR?200:0)}}
-function gMsg(tid,C,ds){const L=C.rows.filter(r=>C.val(r)===tid);if(!L.length)return"";
-  return`*JADUAL RELIEF*${S.school?"\n"+S.school:""}\n${longDate(ds)}\n\nSalam sejahtera ${tTitle(tch(tid))},\nMohon jasa baik guru masuk ke kelas berikut:\n\n`+
-    L.map(r=>`• ${tm(r.v.s,r.v.e)} | ${cls(r.s.a.cls).name} | ${sub(r.s.a.subj).code}${r.v.e>r.v.se?" + "+S.khas.short:""} (ganti ${r.out.map(id=>tch(id).code).join(", ")})`).join("\n")+
-    "\n\nTerima kasih.";}
-function gGroupMsg(C,ds){if(!C.rows.length)return"";const ab=Object.keys(C.ab).filter(tch);
-  return`*JADUAL RELIEF*${S.school?"\n"+S.school:""}\n${longDate(ds)}\n\nGuru tidak hadir:\n`+ab.map(id=>`• ${tch(id).name} (${C.ab[id]||"-"})`).join("\n")+
-    "\n\nGuru relief:\n"+C.rows.map(r=>{const v=C.val(r);return`• ${tm(r.v.s,r.v.e)} | ${cls(r.s.a.cls).name} | ${sub(r.s.a.subj).code} → ${v==="-"?"tiada (guru kedua ada)":v?tch(v)?.name:"BELUM DITETAPKAN"}`}).join("\n")}
-function renderPhones(){const ok=S.teachers.filter(t=>waNum(t.phone).length>=11).length;
-  $("#gPhCnt").textContent=`– ${ok} / ${S.teachers.length} guru ada nombor`;if(!S.teachers.length||ok<S.teachers.length)$("#gPhones").open=$("#gPhones").open||!ok;
-  $("#gPhList").innerHTML=S.teachers.map(t=>{const n=waNum(t.phone),bad=t.phone&&n.length<11;return`<label style="${bad?"border-color:var(--red)":""}"><span style="flex:1">${esc(t.name)}</span><input type="tel" data-gph="${t.id}" value="${esc(t.phone||"")}" placeholder="01x-xxxxxxx" style="width:120px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--surface)"></label>`}).join("")}
-function renderGanti(){_sl=null;const ds=gDate;$("#gDate").value=ds;renderPhones();const C=gCtx(ds);
+function renderGanti(){_sl=null;const ds=gDate;$("#gDate").value=ds;const C=gCtx(ds);
   $("#gDay").textContent=C.d<0?"Bukan hari persekolahan":S.days[C.d].n;
   $("#gAbsent").innerHTML=S.teachers.map(t=>{const on=C.ab[t.id]!=null;return`<label class="${on?"on":""}"><input type="checkbox" data-gab="${t.id}" ${on?"checked":""} ${C.d<0?"disabled":""}><span>${esc(t.name)}</span>${on?`<select data-grsn="${t.id}">${RSN.map(x=>`<option ${C.ab[t.id]===x?"selected":""}>${esc(x)}</option>`).join("")}</select>`:""}</label>`}).join("")||`<p class="muted">Belum ada guru.</p>`;
-  if(C.d<0){$("#gRows").innerHTML=`<p class="muted">Tarikh ini bukan hari persekolahan (${esc(S.days.map(x=>x.n).join(", "))}).</p>`;$("#gWa").innerHTML="";$("#gStat").innerHTML="";return}
+  if(C.d<0){$("#gRows").innerHTML=`<p class="muted">Tarikh ini bukan hari persekolahan (${esc(S.days.map(x=>x.n).join(", "))}).</p>`;$("#gStat").innerHTML="";return}
   $("#gRows").innerHTML=!C.rows.length?`<p class="muted">${Object.keys(C.ab).length?"Guru tidak hadir tiada kelas pada hari ini.":"Tiada guru ditanda tidak hadir."}</p>`:
     `<table class="tt"><tr><th style="width:110px">Masa</th><th>Kelas</th><th>Subjek</th><th>Guru tidak hadir</th><th style="width:330px">Guru relief</th></tr>`+C.rows.map(r=>{const v=C.val(r);
       const cand=S.teachers.map(t=>({t,b:gBusy(C,t.id,r),...gScore(C,t.id,r,ds)}));const free=cand.filter(x=>!x.b).sort((a,b)=>a.sc-b.sc),busy=cand.filter(x=>x.b);
@@ -1205,14 +1181,6 @@ function renderGanti(){_sl=null;const ds=gDate;$("#gDate").value=ds;renderPhones
       <td><select data-grow="${r.k}" style="${v?"":"border-color:var(--red)"}"><option value="">— pilih guru relief —</option><option value="-" ${v==="-"?"selected":""}>Tidak perlu ganti</option>
       <optgroup label="Lapang (disusun ikut paling kurang ganti)">${free.map(x=>`<option value="${x.t.id}" ${v===x.t.id?"selected":""}>${esc(x.t.name)} · ganti bulan ini ${x.mon} · hari ini ${x.today} waktu${x.bad?" · ⚠ "+x.run+" berturut":""}</option>`).join("")}</optgroup>
       <optgroup label="Sibuk">${busy.map(x=>`<option value="${x.t.id}" disabled>${esc(x.t.name)} – ${esc(x.b)}</option>`).join("")}</optgroup></select></td></tr>`}).join("")+`</table>`;
-  const subs=[...new Set(C.rows.map(C.val).filter(v=>v&&v!=="-"&&tch(v)))];
-  $("#gWa").innerHTML=subs.map(tid=>{const t=tch(tid),m=gMsg(tid,C,ds),ph=waNum(t.phone),sent=C.R.sent?.[tid];
-    const st=sent==null?"":sent===m?`<span class="tag ok">✓ Sudah dihantar</span>`:`<span class="tag no">Jadual berubah – hantar semula</span>`;
-    return`<div class="wac"><div class="row" style="justify-content:space-between;align-items:center"><b>${esc(t.name)}</b>${st}</div>
-      <pre>${esc(m)}</pre>
-      <div class="row" style="align-items:center"><input type="tel" data-gph="${tid}" value="${esc(t.phone||"")}" placeholder="No. WhatsApp, cth 0123456789" style="flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface)">
-      ${ph?`<a class="btn sm wab" target="_blank" rel="noopener" data-gsend="${tid}" href="https://wa.me/${ph}?text=${encodeURIComponent(m)}">Hantar WhatsApp</a>`:`<span class="tag no">Tiada no. telefon</span>`}</div></div>`}).join("")||`<p class="muted">Pilih guru relief dahulu.</p>`;
-  const gm=gGroupMsg(C,ds);$("#gWaAll").href="https://wa.me/?text="+encodeURIComponent(gm);$("#gWaAll").hidden=!gm;$("#gCopyAll").disabled=!gm;
   const st=S.teachers.map(t=>[t,reliefCount(t.id,ds)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
   $("#gStat").innerHTML=st.length?`<table class="tt"><tr><th>Guru</th><th style="width:140px">Waktu ganti (${esc(new Date(ds+"T00:00").toLocaleDateString("ms-MY",{month:"long",year:"numeric"}))})</th></tr>`+st.map(([t,n])=>`<tr><td>${esc(t.name)}</td><td class="num">${n}</td></tr>`).join("")+`</table>`:`<p class="muted">Belum ada rekod ganti bulan ini.</p>`}
 function gAuto(){_sl=null;const ds=gDate,R=RELd(ds,true);let n=0;
@@ -1226,19 +1194,9 @@ $("#tab-ganti").addEventListener("change",e=>{const el=e.target,ds=gDate;
     const ok=new Set(gCtx(ds).rows.map(r=>r.k));for(const k of Object.keys(R.rows))if(!ok.has(k))delete R.rows[k];save();renderGanti();return}
   if(el.dataset.grsn){RELd(ds,true).absent[el.dataset.grsn]=el.value;save();return}
   if(el.dataset.grow){const R=RELd(ds,true);if(el.value)R.rows[el.dataset.grow]=el.value;else delete R.rows[el.dataset.grow];save();renderGanti();return}
-  if(el.dataset.gph){const t=tch(el.dataset.gph);if(t){t.phone=el.value.trim();save();renderGanti()}}});
-$("#tab-ganti").addEventListener("click",e=>{const a=e.target.closest("[data-gsend]");if(!a)return;const C=gCtx(gDate),R=RELd(gDate,true);
-  (R.sent??={})[a.dataset.gsend]=gMsg(a.dataset.gsend,C,gDate);save();setTimeout(renderGanti,300)});
+  });
 $("#gAuto").onclick=gAuto;
-$("#gPhApply").onclick=()=>{const lines=$("#gPhPaste").value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);let n=0;const miss=[];
-  const norm=s=>String(s).toLowerCase().replace(/\s+/g," ").trim();
-  for(const l of lines){const m=l.match(/^(.*?)[\s,;:\t]+(\+?[\d][\d\s-]{7,})\s*$/);if(!m){miss.push(l);continue}const key=norm(m[1].replace(/[,;:\t]+$/,""));
-    const t=S.teachers.find(t=>norm(t.code)===key)||S.teachers.find(t=>norm(t.name)===key)||S.teachers.find(t=>norm(t.name).includes(key)&&key.length>=4);
-    if(!t){miss.push(l);continue}t.phone=m[2].trim();n++}
-  save();renderGanti();if(!miss.length)$("#gPhPaste").value="";else $("#gPhPaste").value=miss.join("\n");
-  toast(`${n} nombor diisi${miss.length?` – ${miss.length} baris tidak dikenali (masih dalam kotak)`:""}`)};
 $("#gReset").onclick=()=>{const R=RELd(gDate,true);if(!Object.keys(R.rows).length)return;if(!confirm("Kosongkan semua pilihan guru relief untuk tarikh ini?"))return;R.rows={};R.sent={};save();renderGanti()};
-$("#gCopyAll").onclick=async()=>{const m=gGroupMsg(gCtx(gDate),gDate);try{await navigator.clipboard.writeText(m);toast("Mesej disalin – tampal dalam kumpulan WhatsApp")}catch{prompt("Salin mesej ini:",m)}};
 $("#gPrint").onclick=()=>{const C=gCtx(gDate);if(!C.rows.length)return toast("Tiada kelas perlu diganti");
   $("#printArea").innerHTML=`<div class="pp"><div class="pph">${logoHead()}<div><h2>${esc(S.school)} – Jadual Relief</h2><p>${esc(longDate(gDate))}</p></div></div>
   <p><b>Guru tidak hadir:</b> ${Object.keys(C.ab).filter(tch).map(id=>esc(tch(id).name)+" ("+esc(C.ab[id])+")").join("; ")}</p>

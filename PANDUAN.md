@@ -14,7 +14,7 @@ Selepas mencuba, tekan **Padam semua data**.
 2. **Guru, Kelas & Beban**: isi guru, kelas, subjek dan siapa mengajar apa.
 3. **Jana & Susun**: tekan Jana Jadual, ubah jika perlu, kemudian cetak.
 4. **Semakan**: periksa pertindihan dan beban guru.
-5. **Jadual Relief**: pilih tarikh dan guru tidak hadir, cadang pengganti, hantar WhatsApp.
+5. **Jadual Relief**: pilih tarikh dan guru tidak hadir, cadang pengganti, kemudian cetak.
 
 ## Penting
 - Data disimpan dalam pelayar komputer itu sahaja. Eksport sandaran (.json) selalu.
