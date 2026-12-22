@@ -1,9 +1,12 @@
-# Panduan Pengguna – Jadual Waktu & Relief
+# Panduan Pengguna – SusunCikgu
 
-Buka `jadual-waktu-umum.html` dalam Google Chrome atau Microsoft Edge.
+- Sekolah rendah: `susuncikgu-rendah.html`
+- Sekolah menengah: `susuncikgu-menengah.html`
+
+Buka fail yang berkenaan dalam Google Chrome atau Microsoft Edge.
 
 ## Cuba dahulu
-Tetapan → **Muat contoh data SK** → Jana & Susun → **Jana Jadual**.
+Tetapan → **Muat contoh data** (SK atau SMK) → Jana & Susun → **Jana Jadual**.
 Selepas mencuba, tekan **Padam semua data**.
 
 ## Guna untuk sekolah sendiri
@@ -17,3 +20,10 @@ Selepas mencuba, tekan **Padam semua data**.
 - Data disimpan dalam pelayar komputer itu sahaja. Eksport sandaran (.json) selalu.
 - Perkongsian dalam talian adalah pilihan dan memerlukan projek Firebase milik sekolah
   (Tetapan → Tetapan teknikal). Salin peraturan Firestore selepas mengisi e-mel pemilik.
+
+## Kelas berpecah (versi menengah)
+Untuk dua kumpulan serentak (cth. PI/PM, FIZ/PRN): buat satu subjek dengan kod mengandungi `/`,
+kemudian isi **Guru** dan **Guru kedua** dalam beban tugas.
+
+Had: maksimum dua kumpulan bagi satu slot, dan murid daripada kelas berlainan tidak boleh digabungkan.
+Jumlah waktu dalam data contoh hanyalah contoh, bukan peruntukan rasmi KPM.

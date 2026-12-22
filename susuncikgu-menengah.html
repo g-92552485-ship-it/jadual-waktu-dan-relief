@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Penyusun Jadual Waktu Sekolah Rendah</title>
+<title>SusunCikgu – Jadual Waktu &amp; Relief (Sekolah Menengah)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -287,7 +287,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
   <div class="gcard">
     <div class="gcrest" id="gCrest"></div>
     <small id="gSchool">Portal Sekolah</small>
-    <h1 id="gTitle">Jadual Waktu <span>&amp;</span><br>Relief</h1>
+    <h1 id="gTitle">Susun<span>Cikgu</span></h1>
     <p class="gsub">Susun jadual, urus jadual relief dan hantar makluman WhatsApp dalam satu tempat.</p>
     <div class="gfeat"><span>🗓 Jadual tanpa pertindihan</span><span>🔁 Jadual relief</span><span>💬 WhatsApp</span></div>
     <div id="gMsg"></div>
@@ -299,7 +299,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
 <header class="top"><div class="wrap">
   <button class="backb" id="backBtn" hidden aria-label="Kembali ke menu utama" title="Menu utama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
   <div class="crest" id="crest"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="#1747b8" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M13 14h3M8 17h3"/></svg></div>
-  <div class="brand"><h1 id="hdrTitle">Jadual Waktu &amp; Relief</h1><small id="hdrStat">Disimpan dalam pelayar ini</small></div>
+  <div class="brand"><h1 id="hdrTitle">SusunCikgu</h1><small id="hdrStat">Disimpan dalam pelayar ini</small></div>
   <button class="cchip" id="cloudChip" hidden></button>
   <button class="cchip out" id="hdrLogout" hidden title="Log keluar">⎋ Log keluar</button>
   <nav class="tabs" id="tabs">
@@ -314,7 +314,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
 <main class="wrap">
   <!-- ============ MENU UTAMA ============ -->
   <section id="tab-home" hidden>
-    <div class="hhead"><h2>Jadual Waktu &amp; Relief</h2><p id="hSub">Sekolah</p></div>
+    <div class="hhead"><h2>SusunCikgu</h2><p id="hSub">Sekolah</p></div>
     <div class="hgrid">
       <button class="hcard" data-go="jadual"><span class="ic"><svg viewBox="0 0 120 106" aria-hidden="true"><defs><pattern id="dt" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1" fill="#1e1838" opacity=".22"/></pattern></defs><g transform="rotate(-6 50 50)"><rect x="10" y="12" width="76" height="72" rx="9" fill="#fff" stroke="#1e1838" stroke-width="4"/><path d="M10 21a9 9 0 0 1 9-9h58a9 9 0 0 1 9 9v9H10z" fill="#86c9f2" stroke="#1e1838" stroke-width="4"/><path d="M10 50h76M10 67h76M34 30v54M60 30v54" stroke="#1e1838" stroke-width="3.5"/><rect x="16" y="35" width="13" height="10" rx="3" fill="#1e1838"/><rect x="40" y="53" width="15" height="10" rx="3" fill="#1e1838"/><rect x="64" y="35" width="17" height="10" rx="3" fill="url(#dt)"/><rect x="16" y="71" width="13" height="9" rx="3" fill="url(#dt)"/><path d="M28 6v12M68 6v12" stroke="#1e1838" stroke-width="5" stroke-linecap="round"/></g><circle cx="88" cy="76" r="22" fill="#f26b3a" stroke="#1e1838" stroke-width="4"/><circle cx="88" cy="76" r="22" fill="url(#dt)"/><circle cx="88" cy="76" r="13" fill="#fff" stroke="#1e1838" stroke-width="3"/><path d="M88 69v8l5 4" fill="none" stroke="#1e1838" stroke-width="3.5" stroke-linecap="round"/></svg></span><span><h3>Jadual Waktu</h3><p id="hJadual">Susun jadual kelas &amp; guru.</p></span></button>
       <button class="hcard" data-go="ganti"><span class="ic"><svg viewBox="0 0 120 106" aria-hidden="true"><defs><pattern id="dt2" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1" fill="#1e1838" opacity=".22"/></pattern></defs><circle cx="38" cy="34" r="16" fill="#ffd23f" stroke="#1e1838" stroke-width="4"/><path d="M12 92c0-20 11-34 26-34s26 14 26 34z" fill="#ffd23f" stroke="#1e1838" stroke-width="4" stroke-linejoin="round"/><path d="M12 92c0-20 11-34 26-34s26 14 26 34z" fill="url(#dt2)"/><circle cx="82" cy="40" r="14" fill="#a68cf0" stroke="#1e1838" stroke-width="4"/><path d="M58 92c0-18 10-30 24-30s24 12 24 30z" fill="#a68cf0" stroke="#1e1838" stroke-width="4" stroke-linejoin="round"/><path d="M58 92c0-18 10-30 24-30s24 12 24 30z" fill="url(#dt2)"/><path d="M50 12c8-6 20-6 28 2" fill="none" stroke="#1e1838" stroke-width="4" stroke-linecap="round"/><path d="M80 6l-1 9-9-1" fill="none" stroke="#1e1838" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><h3>Jadual Relief</h3><p id="hGanti">Guru tidak hadir &amp; guru relief harian.</p></span></button>
@@ -337,7 +337,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
       <div class="panel">
         <h2>Sekolah &amp; waktu</h2>
         <div class="grid">
-          <div class="f"><label>Nama sekolah</label><input id="sSchool" placeholder="cth. SK Taman Ilmu"></div>
+          <div class="f"><label>Nama sekolah</label><input id="sSchool" placeholder="cth. SMK Taman Ilmu"></div>
           <div class="f"><label>Logo sekolah</label><div class="row" style="margin:0;align-items:center;gap:8px"><span id="logoPrev" class="logoPrev"></span><label class="btn sm">⬆ Pilih logo<input type="file" id="logoFile" accept="image/*" hidden></label><button class="btn sm del" id="logoDel" hidden>Buang</button></div></div>
           <div class="f"><label>Waktu mula</label><input id="sStart" type="time"></div>
           <div class="f"><label>Minit setiap waktu</label><input id="sDur" type="number" min="10" max="90"></div>
@@ -349,7 +349,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
       </div>
       <div class="panel">
         <h2>Pola masa (template)</h2>
-        <p class="muted" style="margin:0">Setiap kelas menggunakan satu pola masa. Contohnya Tahap 1 rehat 9:45, Tahap 2 rehat 10:15, dan Tahun 1 (KSSR 2027) ada slot Pembentukan Karakter 15 minit sebelum rehat, jadi pulang 15 minit lebih lewat. Pertindihan guru disemak ikut jam sebenar.</p>
+        <p class="muted" style="margin:0">Setiap kelas menggunakan satu pola masa, contohnya Menengah Rendah dan Menengah Atas dengan waktu rehat berbeza. Pertindihan guru disemak ikut jam sebenar.</p>
         <div class="scroll"><table class="tt" id="tplTbl" style="min-width:1300px"></table></div>
         <div class="row"><button class="btn sm" id="addTpl">+ Pola masa</button></div>
         <div class="grid">
@@ -377,7 +377,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
       <div class="row">
         <button class="btn" id="btnExport">⬇ Eksport sandaran (.json)</button>
         <label class="btn">⬆ Import sandaran<input type="file" id="fileImport" accept=".json" hidden></label>
-        <button class="btn acc" id="btnDemo">Muat contoh data SK</button>
+        <button class="btn acc" id="btnDemo">Muat contoh data SMK</button>
         <button class="btn del" id="btnWipe">Padam semua data</button>
       </div>
     </div>
@@ -395,7 +395,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
       <details id="cfTech"><summary style="cursor:pointer;font-weight:600">Tetapan teknikal (sekali sahaja, oleh penyelaras)</summary>
         <div style="display:grid;gap:10px;margin-top:10px">
           <div class="f"><label>Konfigurasi Firebase (tampal <code>firebaseConfig</code> dari Firebase console)</label><textarea id="cfCfg" rows="6" style="font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surface-2)" placeholder='apiKey: "...", authDomain: "....firebaseapp.com", projectId: "...", ...'></textarea></div>
-          <div class="f"><label>ID sekolah (huruf kecil, tanpa jarak, cth. sktamanilmu)</label><input id="cfSid" placeholder="sktamanilmu"></div>
+          <div class="f"><label>ID sekolah (huruf kecil, tanpa jarak, cth. smktamanilmu)</label><input id="cfSid" placeholder="smktamanilmu"></div>
           <div class="row"><button class="btn pri" id="cfSave">Simpan &amp; sambung</button><button class="btn del" id="cfOff">Putuskan sambungan</button></div>
           <div class="f"><label>E-mel pemilik (dipisah koma) – untuk peraturan keselamatan</label><input id="cfOwners" placeholder="penyelaras@moe-dl.edu.my"></div>
           <div class="row" style="justify-content:space-between;align-items:center"><b>Peraturan Firestore (tampal di Firestore → Rules)</b><button class="btn sm" id="cfCopyRules">Salin</button></div>
@@ -538,9 +538,12 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
 <div id="toast"></div>
 <div id="printArea"></div>
 
+<footer id="seller" style="text-align:center;font-size:13px;padding:18px;opacity:.75" hidden></footer>
 <script>
 "use strict";
-const KEY="jadualWaktuUmum.v1";
+// Maklumat penjual (kosong = tidak dipaparkan)
+const SELLER={nama:"",telefon:""};
+const KEY="susunCikgu.menengah.v1";
 const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
 const PAL=["#1747b8","#d71920","#1f8a5b","#e08a00","#7b3fb8","#0e8a9c","#c2185b","#6b7d1f","#8d5524","#3f51b5","#00897b","#ad1457","#2e7d32","#5e35b1"];
 const $=s=>document.querySelector(s);
@@ -548,12 +551,11 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const uid=()=>Math.random().toString(36).slice(2,9);
 const byId=(arr,id)=>arr.find(x=>x.id===id);
 
-const DEF_TPL=[{id:"tp1",name:"Tahap 1 (Tahun 2–3)",rehatAfter:4,rehatMin:30,khasMin:0},
-  {id:"tp2",name:"Tahap 2 (Tahun 4–6)",rehatAfter:5,rehatMin:30,khasMin:0},
-  {id:"tpY1",name:"Tahun 1 (KSSR 2027)",rehatAfter:4,rehatMin:30,khasMin:15}];
-function blank(){return{v:2,school:"",start:"07:45",dur:30,
-  days:[{n:"Ahad",p:10},{n:"Isnin",p:10},{n:"Selasa",p:10},{n:"Rabu",p:10},{n:"Khamis",p:10}],
-  khas:{label:"Pembentukan Karakter",short:"PKR",follow:true},templates:JSON.parse(JSON.stringify(DEF_TPL)),
+const DEF_TPL=[{id:"mr",name:"Menengah Rendah (Ting. 1–3)",rehatAfter:5,rehatMin:20,khasMin:0},
+  {id:"ma",name:"Menengah Atas (Ting. 4–5)",rehatAfter:6,rehatMin:20,khasMin:0}];
+function blank(){return{v:2,school:"",start:"07:30",dur:30,
+  days:[{n:"Ahad",p:12},{n:"Isnin",p:12},{n:"Selasa",p:12},{n:"Rabu",p:12},{n:"Khamis",p:12}],
+  khas:{label:"Slot khas",short:"KHAS",follow:true},templates:JSON.parse(JSON.stringify(DEF_TPL)),
   blocked:{},teachers:[],classes:[],subjects:[],assigns:[],place:{}}}
 function load(){try{const v=JSON.parse(LS.get(KEY));if(v&&Array.isArray(v.days)){const b=blank();
   if(v.v!==2){ // data versi lama: tukar ke pola masa
@@ -803,7 +805,7 @@ async function runGen(){
 
 /* ---------- tab ---------- */
 let tab="home";
-const TABT={home:"Jadual Waktu & Relief",tetapan:"Tetapan",data:"Guru, Kelas & Beban",jadual:"Jana & Susun Jadual",semakan:"Semakan",ganti:"Jadual Relief"};
+const TABT={home:"SusunCikgu",tetapan:"Tetapan",data:"Guru, Kelas & Beban",jadual:"Jana & Susun Jadual",semakan:"Semakan",ganti:"Jadual Relief"};
 function showTab(t){const was=tab;tab=t;if(t!=="home")LS.set(KEY+".tab",t);
   document.querySelectorAll("#tabs button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   ["home","tetapan","data","jadual","semakan","ganti"].forEach(x=>$("#tab-"+x).hidden=x!==t);
@@ -888,8 +890,7 @@ function download(name,text,type){const a=document.createElement("a");a.href=URL
 /* ---------- data ---------- */
 function demand(){const ss=sessions(),C={},K={},T={};for(const s of ss){if(sub(s.a.subj).khas)K[s.a.cls]=(K[s.a.cls]||0)+1;else C[s.a.cls]=(C[s.a.cls]||0)+s.len;for(const id of tids(s.a))T[id]=(T[id]||0)+s.len}return{C,K,T}}
 function classSlots(c,type){let n=0;S.days.forEach((_,d)=>{for(const x of daySlots(c,d))if(x.type===type&&!blockedAt(d,x.s,x.e))n++});return n}
-function guessTpl(name){const m=String(name).match(/\d/);const y=m?+m[0]:0;const f=id=>byId(S.templates,id)?.id;
-  return(y===1&&f("tpY1"))||(y>=2&&y<=3&&f("tp1"))||(y>=4&&f("tp2"))||S.templates[0].id}
+function guessTpl(name){const m=String(name).match(/\d/);const y=m?+m[0]:0;return byId(S.templates,y>=4?"ma":"mr")?.id||S.templates[0].id}
 function renderData(){const dm=demand(),MP=maxDayP();
   $("#tblTeachers").innerHTML=`<tr><th>Nama</th><th style="width:70px">Kod</th><th style="width:70px">Maks/hari</th><th style="width:70px" title="Guru ini tidak boleh mengajar slot khas (cth. penyelaras PKR)">Bukan guru ${esc(S.khas.short||"slot khas")}</th><th style="width:120px" title="Untuk hantar jadual ganti melalui WhatsApp, cth 0123456789">No. WhatsApp</th><th style="width:110px">Tak tersedia</th><th style="width:60px">Beban</th><th style="width:36px"></th></tr>`+
     S.teachers.map(t=>`<tr><td><input data-c="teachers" data-id="${t.id}" data-f="name" value="${esc(t.name)}"></td><td><input data-c="teachers" data-id="${t.id}" data-f="code" value="${esc(t.code)}"></td>
@@ -918,7 +919,7 @@ function renderData(){const dm=demand(),MP=maxDayP();
   flt.innerHTML=`<option value="">Semua kelas</option>`+S.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");flt.value=byId(S.classes,fv)?fv:"";
   const opt=(arr,v,lab)=>`<option value="">—</option>`+arr.map(x=>`<option value="${x.id}" ${x.id===v?"selected":""}>${esc(lab(x))}</option>`).join("");
   const rows=S.assigns.filter(a=>!flt.value||a.cls===flt.value);
-  $("#tblAssigns").innerHTML=`<tr><th>Kelas</th><th>Subjek</th><th>Guru</th><th>Guru kedua (jika 2 guru)</th><th style="width:90px">Waktu/minggu</th><th style="width:90px" title="Bilangan sesi 2 waktu berturut-turut">Sesi berkembar</th><th style="width:100px" title="Hadkan kepada waktu tertentu, cth 1-2 (waktu 1 dan 2) atau 1,2,5. Kosong = semua waktu.">Waktu dibenarkan</th><th style="width:36px"></th></tr>`+
+  $("#tblAssigns").innerHTML=`<tr><th>Kelas</th><th>Subjek</th><th>Guru</th><th>Guru kedua (kumpulan serentak)</th><th style="width:90px">Waktu/minggu</th><th style="width:90px" title="Bilangan sesi 2 waktu berturut-turut">Sesi berkembar</th><th style="width:100px" title="Hadkan kepada waktu tertentu, cth 1-2 (waktu 1 dan 2) atau 1,2,5. Kosong = semua waktu.">Waktu dibenarkan</th><th style="width:36px"></th></tr>`+
     rows.map(a=>`<tr><td><select data-c="assigns" data-id="${a.id}" data-f="cls">${opt(S.classes,a.cls,x=>x.name)}</select></td>
     <td><select data-c="assigns" data-id="${a.id}" data-f="subj">${opt(S.subjects,a.subj,x=>x.code+" – "+x.name)}</select></td>
     <td><select data-c="assigns" data-id="${a.id}" data-f="tch">${opt(S.teachers,a.tch,x=>x.name)}</select></td>
@@ -1146,7 +1147,7 @@ function gCtx(ds){const d=dayOfDate(ds),R=RELd(ds),O=buildOcc(),ab=R.absent||{},
   if(d>=0)for(const s of O.ss){const v=O.IV[s.k];if(!v||v.d!==d)continue;const out=tids(s.a).filter(id=>ab[id]!=null);if(!out.length)continue;
     rows.push({k:s.k,s,v,out,stay:tids(s.a).filter(id=>ab[id]==null)})}
   const ci=new Map(S.classes.map((c,i)=>[c.id,i]));rows.sort((a,b)=>a.v.s-b.v.s||ci.get(a.s.a.cls)-ci.get(b.s.a.cls));
-  const val=r=>{const x=R.rows?.[r.k];return x!=null?x:(r.stay.length?"-":"")};
+  const val=r=>{const x=R.rows?.[r.k];return x!=null?x:(r.stay.length&&!String(sub(r.s.a.subj).code).includes("/")?"-":"")};
   return{d,R,O,ab,rows,val}}
 // guru boleh ganti? pulangkan "" jika lapang, atau sebab
 function gBusy(C,tid,r){const{d,O,ab,rows,val}=C;if(ab[tid]!=null)return"tidak hadir";
@@ -1255,18 +1256,19 @@ function renderCheck(){const pr=problems();
 
 /* ---------- contoh data ---------- */
 function demo(){const s=blank();s.blocked={"0-0":"PER"};
-  const subs=[["AM","Alam dan Manusia"],["PKR","Pembentukan Karakter"],["BM","Bahasa Melayu"],["BI","Bahasa Inggeris"],["MT","Matematik"],["SN","Sains"],["PI","Pendidikan Islam"],["BA","Bahasa Arab"],["SEJ","Sejarah"],["PJ","Pendidikan Jasmani"],["PK","Pendidikan Kesihatan"],["RBT","Reka Bentuk dan Teknologi"],["PSV","Pendidikan Seni Visual"],["MZ","Pendidikan Muzik"]];
-  s.subjects=subs.map((x,i)=>({id:"s"+x[0],code:x[0],name:x[1],color:PAL[i%PAL.length],khas:x[0]==="PKR"}));
-  const tn=[["Cikgu Aminah","AMN"],["Cikgu Rosli","RSL"],["Cikgu Nor Hayati","NHY"],["Cikgu Faridah","FRD"],["Cikgu Zulkifli","ZUL"],["Cikgu Siti Mariam","SMR"],["Cikgu Kamarul","KMR"],["Cikgu Azlina","AZL"],["Ustaz Hafiz","HFZ"],["Ustazah Rohana","RHN"],["Cikgu Firdaus","FRS"],["Cikgu Wan Nurul","WNN"]];
-  s.teachers=tn.map((x,i)=>({id:"t"+i,name:x[0],code:x[1],maxDay:7,off:[]}));
-  s.classes=[1,2,3,4,5,6].map(n=>({id:"c"+n,name:n+" Bestari",maxP:0,tpl:n===1?"tpY1":n<=3?"tp1":"tp2"}));
-  // Tahun 1 (KSSR 2027): AM menggantikan SN, PSV, PK & MZ; PKR 15 minit sebelum rehat
-  const Y1={BM:10,BI:8,MT:7,AM:4,PI:6,BA:2,PJ:2,PKR:5},T1={BM:10,BI:8,MT:7,SN:3,PI:6,BA:2,PJ:2,PK:1,PSV:2,MZ:1},T2={BM:9,BI:7,MT:7,SN:5,PI:6,BA:2,SEJ:2,PJ:2,PK:1,RBT:2,PSV:2,MZ:1};
-  const who=(sj,n)=>({AM:7,PKR:0,BM:n<=2?0:n<=4?1:2,BI:n<=3?3:4,MT:n<=3?5:6,SN:7,PI:n<=3?8:9,BA:n<=3?8:9,SEJ:2,PJ:10,PK:10,RBT:10,PSV:11,MZ:11})[sj];
-  const dbl=new Set(["PJ","PSV","RBT"]);
-  for(let n=1;n<=6;n++)for(const[sj,w]of Object.entries(n===1?Y1:n<=3?T1:T2))s.assigns.push({id:"a"+n+sj,cls:"c"+n,subj:"s"+sj,tch:"t"+who(sj,n),n:w,nd:dbl.has(sj)||(sj==="SN"&&n>3)?Math.floor(w/2):0});
+  const subs=[["BM","Bahasa Melayu"],["BI","Bahasa Inggeris"],["MT","Matematik"],["SN","Sains"],["SEJ","Sejarah"],["GEO","Geografi"],["PI/PM","Pendidikan Islam / Moral"],["PJPK","Pendidikan Jasmani & Kesihatan"],["RBT","Reka Bentuk dan Teknologi"],["PSV","Pendidikan Seni Visual"],["MM","Matematik Tambahan"],["FIZ/PRN","Fizik / Perniagaan"],["KIM/EKO","Kimia / Ekonomi"],["BIO/SV","Biologi / Sains Visual"]];
+  s.subjects=subs.map((x,i)=>({id:"s"+x[0],code:x[0],name:x[1],color:PAL[i%PAL.length]}));
+  const tn=["AMN","RSL","NHY","FRD","ZUL","SMR","KMR","AZL","HFZ","LIM","FRS","WNN","DVI","TAN","HSN","YUS","MLN","RAJ"];
+  s.teachers=tn.map((c,i)=>({id:"t"+i,name:"Cikgu "+c,code:c,maxDay:8,off:[]}));
+  s.classes=[1,2,3,4,5].map(n=>({id:"c"+n,name:n+" Bestari",maxP:0,tpl:n<=3?"mr":"ma"}));
+  const R={BM:8,BI:7,MT:7,SN:7,SEJ:4,GEO:3,"PI/PM":5,PJPK:3,RBT:4,PSV:2},A={BM:8,BI:7,MT:6,SEJ:4,"PI/PM":5,PJPK:2,MM:5,"FIZ/PRN":5,"KIM/EKO":5,"BIO/SV":5};
+  const who=(j,n)=>({BM:n<=3?0:1,BI:n<=3?2:3,MT:n<=3?4:5,SN:6,SEJ:7,GEO:11,PSV:11,"PI/PM":8,PJPK:10,RBT:10,MM:5,"FIZ/PRN":12,"KIM/EKO":14,"BIO/SV":16})[j];
+  const co={"PI/PM":9,"FIZ/PRN":13,"KIM/EKO":15,"BIO/SV":17};
+  const dbl=new Set(["SN","RBT","PSV","MM","FIZ/PRN","KIM/EKO","BIO/SV"]);
+  for(let n=1;n<=5;n++)for(const[j,w]of Object.entries(n<=3?R:A))s.assigns.push({id:"a"+n+j,cls:"c"+n,subj:"s"+j,tch:"t"+who(j,n),co:co[j]!=null?"t"+co[j]:"",n:w,nd:dbl.has(j)?Math.floor(w/2):0});
   return s}
 
+if(SELLER.nama||SELLER.telefon){const f=$("#seller");f.hidden=false;f.textContent="SusunCikgu · Dijual oleh "+[SELLER.nama,SELLER.telefon].filter(Boolean).join(" · ")}
 showTab("home");
 </script>
 <script type="module">
