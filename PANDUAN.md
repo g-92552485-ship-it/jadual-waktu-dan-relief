@@ -27,3 +27,6 @@ kemudian isi **Guru** dan **Guru kedua** dalam beban tugas.
 
 Had: maksimum dua kumpulan bagi satu slot, dan murid daripada kelas berlainan tidak boleh digabungkan.
 Jumlah waktu dalam data contoh hanyalah contoh, bukan peruntukan rasmi KPM.
+
+## Bantuan
+© 2026 Cikgu Fatin SK Kemubu. Ada sebarang masalah, hubungi 0142998772.

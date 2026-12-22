@@ -542,7 +542,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
 <script>
 "use strict";
 // Maklumat penjual (kosong = tidak dipaparkan)
-const SELLER={nama:"",telefon:""};
+const SELLER={nama:"Cikgu Fatin SK Kemubu",telefon:"0142998772"};
 const KEY="jadualWaktuUmum.v1";
 const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
 const PAL=["#1747b8","#d71920","#1f8a5b","#e08a00","#7b3fb8","#0e8a9c","#c2185b","#6b7d1f","#8d5524","#3f51b5","#00897b","#ad1457","#2e7d32","#5e35b1"];
@@ -1270,7 +1270,7 @@ function demo(){const s=blank();s.blocked={"0-0":"PER"};
   for(let n=1;n<=6;n++)for(const[sj,w]of Object.entries(n===1?Y1:n<=3?T1:T2))s.assigns.push({id:"a"+n+sj,cls:"c"+n,subj:"s"+sj,tch:"t"+who(sj,n),n:w,nd:dbl.has(sj)||(sj==="SN"&&n>3)?Math.floor(w/2):0});
   return s}
 
-if(SELLER.nama||SELLER.telefon){const f=$("#seller");f.hidden=false;f.textContent="SusunCikgu · Dijual oleh "+[SELLER.nama,SELLER.telefon].filter(Boolean).join(" · ")}
+{const f=$("#seller");f.hidden=false;f.innerHTML=`© 2026 ${esc(SELLER.nama)}<br>Ada masalah? Hubungi <a href="https://wa.me/6${SELLER.telefon}" target="_blank" rel="noopener">${esc(SELLER.telefon)}</a>`}
 showTab("home");
 </script>
 <script type="module">
