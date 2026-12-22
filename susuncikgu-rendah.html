@@ -295,26 +295,10 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
 </style>
 </head>
 <body class="gated">
-<div id="gate" role="dialog" aria-labelledby="gTitle">
-  <div class="gtiles" aria-hidden="true"><i style="left:6%;top:12%;background:#ffd23f"></i><i style="left:14%;top:70%;background:#b9a6f2;animation-delay:-3s"></i><i style="right:8%;top:18%;background:#b9a6f2;animation-delay:-5s"></i><i style="right:12%;bottom:14%;background:#ffd200;animation-delay:-2s"></i><i style="left:42%;top:6%;background:#ff6b6b;width:60px;animation-delay:-6s"></i></div>
-  <div class="gcard">
-    <div class="gcrest" id="gCrest"></div>
-    <small id="gSchool">Portal Sekolah</small>
-    <h1 id="gTitle">Susun<span>Cikgu</span></h1>
-    <p class="gsub">Susun jadual, urus jadual relief dalam satu tempat.</p>
-    <div class="gfeat"><span>🗓 Jadual tanpa pertindihan</span><span>🔁 Jadual relief</span></div>
-    <div id="gMsg"></div>
-    <button class="gbtn" id="gBtn" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span id="gBtnTxt">Log masuk dengan Google</span></button>
-    <button class="glink" id="gSwitch" hidden>Guna akaun lain</button>
-    <p class="gfoot">🔒 Akses terhad kepada pentadbir &amp; penyelaras yang dibenarkan</p>
-  </div>
-</div>
 <header class="top"><div class="wrap">
   <button class="backb" id="backBtn" hidden aria-label="Kembali ke menu utama" title="Menu utama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
   <div class="crest" id="crest"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="#1747b8" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M13 14h3M8 17h3"/></svg></div>
   <div class="brand"><h1 id="hdrTitle">SusunCikgu</h1><small id="hdrStat">Disimpan dalam pelayar ini</small></div>
-  <button class="cchip" id="cloudChip" hidden></button>
-  <button class="cchip out" id="hdrLogout" hidden title="Log keluar">⎋ Log keluar</button>
   <nav class="tabs" id="tabs">
     <button data-tab="tetapan">1. Tetapan</button>
     <button data-tab="data">2. Guru, Kelas &amp; Beban</button>
@@ -412,29 +396,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
         <button class="btn del" id="btnWipe">Padam semua data</button>
       </div>
     </div>
-    <div class="panel" style="margin-top:16px" id="cloudPanel">
-      <h2>☁ Simpanan dalam talian (kongsi data)</h2>
-      <p class="muted" style="margin:0">Bila disambungkan, pentadbir dan penyelaras yang log masuk dengan akaun Google masing-masing akan berkongsi data yang sama: jadual dan relief. Perubahan seorang terus kelihatan pada peranti yang lain.</p>
-      <div id="cfStatus" style="font-weight:600"></div>
-      <div class="row"><button class="btn pri" id="cfLogin">Log masuk dengan Google</button><button class="btn" id="cfLogout">Log keluar</button></div>
-      <div id="cfAhliBox" hidden>
-        <h3 style="margin:8px 0 4px">Pengguna yang dibenarkan</h3>
-        <p class="muted" style="margin:0 0 6px">Hanya pemilik boleh menambah atau membuang pengguna. Masukkan e-mel akaun Google mereka.</p>
-        <div class="ahli" id="cfAhli"></div>
-        <div class="row" style="margin-top:6px"><input id="cfAhliNew" type="email" placeholder="emel@moe-dl.edu.my" style="flex:1;min-width:220px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)"><button class="btn sm pri" id="cfAhliAdd">+ Tambah</button></div>
-      </div>
-      <details id="cfTech"><summary style="cursor:pointer;font-weight:600">Tetapan teknikal (sekali sahaja, oleh penyelaras)</summary>
-        <div style="display:grid;gap:10px;margin-top:10px">
-          <div class="f"><label>Konfigurasi Firebase (tampal <code>firebaseConfig</code> dari Firebase console)</label><textarea id="cfCfg" rows="6" style="font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surface-2)" placeholder='apiKey: "...", authDomain: "....firebaseapp.com", projectId: "...", ...'></textarea></div>
-          <div class="f"><label>ID sekolah (huruf kecil, tanpa jarak, cth. sktamanilmu)</label><input id="cfSid" placeholder="sktamanilmu"></div>
-          <div class="row"><button class="btn pri" id="cfSave">Simpan &amp; sambung</button><button class="btn del" id="cfOff">Putuskan sambungan</button></div>
-          <div class="f"><label>E-mel pemilik (dipisah koma) – untuk peraturan keselamatan</label><input id="cfOwners" placeholder="penyelaras@moe-dl.edu.my"></div>
-          <div class="row" style="justify-content:space-between;align-items:center"><b>Peraturan Firestore (tampal di Firestore → Rules)</b><button class="btn sm" id="cfCopyRules">Salin</button></div>
-          <pre id="cfRules"></pre>
-        </div>
-      </details>
-    </div>
-  </section>
+    </section>
 
   <!-- ============ DATA ============ -->
   <section id="tab-data" hidden>
@@ -1261,112 +1223,6 @@ function demo(){const s=blank();s.blocked={"0-0":"PER"};
 
 {const f=$("#seller");f.hidden=false;f.innerHTML=`© 2026 ${esc(SELLER.nama)}<br>Ada masalah? Hubungi <a href="https://wa.me/6${SELLER.telefon}" target="_blank" rel="noopener">${esc(SELLER.telefon)}</a>`}
 showTab("home");
-</script>
-<script type="module">
-// ===== Simpanan dalam talian: Firebase Auth (Google) + Firestore =====
-// Struktur: sekolah/{sid} {ahli:[emel]} · sekolah/{sid}/data/utama {json} · sekolah/{sid}/ganti/{yyyy-mm-dd} {json}
-const FB_BAKED=null; // diisi semasa publish: {config:{...},sid:"..."}
-const SDK="https://www.gstatic.com/firebasejs/10.12.2/";
-const CK=KEY+".cloud";
-let cfg=FB_BAKED||JSON.parse(LS.get(CK)||"null");
-let A,F,auth,db,unsub=[],lastMain=null,lastRel={},readyM=false,readyR=false,tmr=null,busy=false,again=false;
-const C=window.CLOUD={state:"off",user:null,ahli:[],push(){if(C.state!=="on"||!readyM||!readyR)return;clearTimeout(tmr);tmr=setTimeout(flush,700)}};
-const el=id=>document.getElementById(id);
-function parseCfg(t){t=String(t||"");const o={};for(const m of t.matchAll(/["']?(\w+)["']?\s*:\s*["']([^"']+)["']/g))o[m[1]]=m[2];return o.apiKey&&o.projectId?o:null}
-const OWN=()=>(LS.get(CK+".own")||"").split(/[,\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
-function rules(){const ow=OWN();return`rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function emel() { return request.auth.token.email.lower(); }
-    function pemilik() { return request.auth != null && emel() in [${ow.map(x=>`'${x}'`).join(", ")||"'emel.anda@moe-dl.edu.my'"}]; }
-    function ahli(sid) {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/sekolah/$(sid))
-        && emel() in get(/databases/$(database)/documents/sekolah/$(sid)).data.ahli;
-    }
-    match /sekolah/{sid} {
-      allow read: if pemilik() || ahli(sid);
-      allow write: if pemilik();
-    }
-    match /sekolah/{sid}/{rest=**} {
-      allow read, write: if pemilik() || ahli(sid);
-    }
-  }
-}`}
-function gate(){const g=!!cfg&&!["on","save","off"].includes(C.state),u=C.user;document.body.classList.toggle("gated",g);el("gate").hidden=!g;if(!g)return;
-  el("gCrest").innerHTML=LOGO()?`<img src="${LOGO()}" alt="">`:DEF_CREST;el("gSchool").textContent=S.school||cfg?.school||"Portal Sekolah";
-  const m=el("gMsg");m.className="";
-  m.innerHTML={loading:`<div class="gspin"></div>Menyambung…`,sync:`<div class="gspin"></div>Memuat data sekolah…`,login:"",
-    noaccess:`Akaun <b>${esc(u?.email)}</b> belum diberi akses.<br>Minta pentadbir tambah e-mel ini, atau log masuk dengan akaun lain.`,
-    err:`Tidak dapat bersambung. Semak sambungan internet dan cuba lagi.<br><small>${esc(C.err)}</small>`}[C.state]||"";
-  if(["noaccess","err"].includes(C.state))m.className="bad";
-  el("gBtn").hidden=!["login","noaccess","err"].includes(C.state);el("gBtnTxt").textContent=C.state==="err"?"Cuba lagi":C.state==="noaccess"?"Log masuk dengan akaun lain":"Log masuk dengan Google";
-  el("gSwitch").hidden=true}
-function ui(){gate();const ch=el("cloudChip"),st=el("cfStatus"),u=C.user;
-  const T={off:"",loading:"Menyambung…",login:"Log masuk",sync:"Memuat…",on:"✓ Disimpan",save:"⟳ Menyimpan…",noaccess:"✖ Tiada akses",err:"✖ Ralat"};
-  ch.hidden=C.state==="off";ch.textContent=T[C.state]||"";ch.className="cchip"+(C.state==="on"?" on":["noaccess","err"].includes(C.state)?" bad":"");
-  ch.title=u?u.email:"";
-  if(C.state==="on"&&C._p!=="on")C.at=new Date();C._p=C.state;
-  {const hs=el("hdrStat"),d=C.at,w=d?` (${d.toLocaleDateString("en-GB")} ${d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})})`:"";
-   if(hs&&C.state!=="off"){hs.textContent={loading:"Menyambung ke awan…",login:"Sila log masuk",sync:"Memuat dari awan…",on:"Disegerakkan dengan awan ✓"+w,save:"Menyimpan ke awan…",noaccess:"Akaun ini tiada akses",err:"Ralat sambungan awan"}[C.state]||"";hs.className=["noaccess","err"].includes(C.state)?"bad":""}}
-  st.innerHTML={off:"Belum disambungkan. Data hanya disimpan dalam pelayar ini.",loading:"Menyambung…",login:"Sila log masuk dengan akaun Google yang dibenarkan.",
-    sync:"Memuat data dalam talian…",on:`✔ Tersambung sebagai <b>${esc(u?.email)}</b>. Data dikongsi dalam talian.`,save:`Menyimpan… (${esc(u?.email)})`,
-    noaccess:`✖ Akaun <b>${esc(u?.email)}</b> belum diberi akses. Minta pemilik tambah e-mel ini dalam senarai pengguna.`,err:"✖ "+esc(C.err)}[C.state];
-  el("cfLogin").hidden=!(C.state==="login"||C.state==="noaccess");el("cfLogout").hidden=!u;el("hdrLogout").hidden=!u;
-  el("cfAhliBox").hidden=!(C.state==="on"||C.state==="save");
-  el("cfAhli").innerHTML=C.ahli.map(e=>`<span>${esc(e)}<button data-rm="${esc(e)}" title="Buang">✕</button></span>`).join("")||`<span class="muted" style="padding-right:10px">Belum ada – hanya pemilik boleh masuk</span>`;
-  el("cfTech").hidden=!!FB_BAKED&&C.state!=="off";
-  if(document.activeElement!==el("cfCfg"))el("cfCfg").value=cfg?.config?Object.entries(cfg.config).map(([k,v])=>`${k}: "${v}"`).join(",\n"):"";
-  if(document.activeElement!==el("cfSid"))el("cfSid").value=cfg?.sid||"";
-  if(document.activeElement!==el("cfOwners"))el("cfOwners").value=OWN().join(", ");
-  el("cfRules").textContent=rules();el("cfOff").hidden=!cfg||!!FB_BAKED}
-function fail(e){console.error(e);if(e?.code==="permission-denied"){C.state="noaccess"}else{C.state="err";C.err=e?.message||String(e)}ui()}
-const mainStr=()=>{const o={...S};delete o.relief;return JSON.stringify(o)};
-function applyMain(j){const rel=S.relief;LS.set(KEY,j);S=load();if(rel)S.relief=rel;LS.set(KEY,JSON.stringify(S))}
-async function flush(){if(busy){again=true;return}if(C.state!=="on")return;busy=true;const u=C.user,R=refs();
-  try{const m=mainStr();
-    if(m!==lastMain){const prev=lastMain?JSON.parse(lastMain):null;
-      if(prev?.teachers?.length&&!S.teachers.length&&!confirm("Ini akan MEMADAM data dalam talian untuk SEMUA pengguna. Teruskan?")){applyMain(lastMain);renderAll();busy=false;return}
-      C.state="save";ui();lastMain=m;await F.setDoc(R.main,{json:m,by:u.email,at:F.serverTimestamp()})}
-    for(const[ds,v]of Object.entries(S.relief||{})){const j=JSON.stringify(v);if(lastRel[ds]===j)continue;C.state="save";ui();lastRel[ds]=j;await F.setDoc(F.doc(R.rel,ds),{json:j,by:u.email,at:F.serverTimestamp()})}
-    C.state="on"}catch(e){lastMain=null;fail(e);toast("Gagal simpan dalam talian – "+(e.code==="permission-denied"?"tiada akses":"semak internet"))}
-  busy=false;ui();if(again){again=false;flush()}}
-function refs(){return{base:F.doc(db,"sekolah",cfg.sid),main:F.doc(db,"sekolah",cfg.sid,"data","utama"),rel:F.collection(db,"sekolah",cfg.sid,"ganti")}}
-function stop(){unsub.forEach(f=>f());unsub=[];readyM=readyR=false;lastMain=null;lastRel={}}
-function subscribe(){stop();C.state="sync";ui();const R=refs();
-  unsub.push(F.onSnapshot(R.base,s=>{C.ahli=s.exists()?(s.data().ahli||[]):[];ui()},()=>{}));
-  unsub.push(F.onSnapshot(R.main,snap=>{if(snap.metadata.hasPendingWrites)return;
-    if(!snap.exists()){if(!readyM){readyM=true;if(S.teachers.length&&confirm("Pangkalan data dalam talian masih kosong.\n\nMuat naik data dalam peranti ini supaya boleh dikongsi?")){lastMain=null}else lastMain=mainStr()}}
-    else{const j=snap.data().json;readyM=true;if(j!==lastMain){lastMain=j;if(j!==mainStr()){applyMain(j);renderAll()}}}
-    if(readyR){C.state="on";ui();C.push()}},fail));
-  unsub.push(F.onSnapshot(R.rel,snap=>{let ch=false;snap.docChanges().forEach(c=>{if(c.doc.metadata.hasPendingWrites)return;const ds=c.doc.id;
-      if(c.type==="removed"){if(S.relief)delete S.relief[ds];delete lastRel[ds];ch=true;return}
-      const j=c.doc.data().json;if(lastRel[ds]!==j){lastRel[ds]=j;if(JSON.stringify(S.relief?.[ds])!==j){(S.relief??={})[ds]=JSON.parse(j);ch=true}}});
-    readyR=true;if(ch){LS.set(KEY,JSON.stringify(S));renderAll()}if(readyM){C.state="on";ui();C.push()}},fail))}
-async function start(){ui();if(!cfg?.config?.apiKey||!cfg.sid){C.state="off";ui();return}
-  C.state="loading";ui();
-  try{const[ap,a,f]=await Promise.all([import(SDK+"firebase-app.js"),import(SDK+"firebase-auth.js"),import(SDK+"firebase-firestore.js")]);A=a;F=f;
-    const app=ap.initializeApp(cfg.config);auth=A.getAuth(app);db=F.getFirestore(app);
-    A.getRedirectResult(auth).catch(fail);
-    A.onAuthStateChanged(auth,u=>{C.user=u;if(!u){stop();C.state="login";ui();return}subscribe()})}
-  catch(e){C.state="err";C.err="Tidak dapat memuat Firebase (semak internet): "+(e.message||e);ui()}}
-async function login(){const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
-  try{await A.signInWithPopup(auth,p)}catch(e){if(/popup/.test(e.code||""))A.signInWithRedirect(auth,p);else fail(e)}}
-el("cloudChip").onclick=()=>{if(C.state==="login")login();else{showTab("tetapan");setTimeout(()=>el("cloudPanel").scrollIntoView({behavior:"smooth"}),50)}};
-el("cfLogin").onclick=()=>auth&&login();
-el("gBtn").onclick=async()=>{if(C.state==="err"||!auth)return location.reload();if(C.state==="noaccess")await A.signOut(auth);login()};
-el("hdrLogout").onclick=()=>el("cfLogout").click();
-el("cfLogout").onclick=async()=>{if(!confirm("Log keluar? Data salinan dalam pelayar ini akan dikosongkan (data dalam talian kekal)."))return;stop();C.state="loading";await A.signOut(auth);try{localStorage.removeItem(KEY)}catch{}location.reload()};
-el("cfSave").onclick=()=>{const c=parseCfg(el("cfCfg").value),sid=el("cfSid").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");
-  if(!c)return toast("Konfigurasi Firebase tidak lengkap (perlu apiKey dan projectId)");if(!sid)return toast("Isi ID sekolah");
-  LS.set(CK,JSON.stringify({config:c,sid}));location.reload()};
-el("cfOff").onclick=()=>{if(!confirm("Putuskan sambungan? Data dalam pelayar ini kekal, tetapi tidak lagi dikongsi."))return;try{localStorage.removeItem(CK)}catch{}location.reload()};
-el("cfOwners").onchange=e=>{LS.set(CK+".own",e.target.value);ui()};
-el("cfCopyRules").onclick=async()=>{try{await navigator.clipboard.writeText(rules());toast("Peraturan disalin")}catch{prompt("Salin:",rules())}};
-async function setAhli(list){try{await F.setDoc(refs().base,{ahli:list},{merge:true});toast("Senarai pengguna dikemas kini")}catch(e){toast(e.code==="permission-denied"?"Hanya pemilik boleh ubah senarai pengguna":"Gagal: "+e.message)}}
-el("cfAhliAdd").onclick=()=>{const e=el("cfAhliNew").value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(e))return toast("E-mel tidak sah");if(C.ahli.includes(e))return toast("Sudah ada");el("cfAhliNew").value="";setAhli([...C.ahli,e])};
-el("cfAhli").onclick=e=>{const b=e.target.closest("[data-rm]");if(b&&confirm("Buang akses "+b.dataset.rm+"?"))setAhli(C.ahli.filter(x=>x!==b.dataset.rm))};
-start();
 </script>
 </body>
 </html>

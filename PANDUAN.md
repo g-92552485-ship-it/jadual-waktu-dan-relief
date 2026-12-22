@@ -18,8 +18,7 @@ Selepas mencuba, tekan **Padam semua data**.
 
 ## Penting
 - Data disimpan dalam pelayar komputer itu sahaja. Eksport sandaran (.json) selalu.
-- Perkongsian dalam talian adalah pilihan dan memerlukan projek Firebase milik sekolah
-  (Tetapan → Tetapan teknikal). Salin peraturan Firestore selepas mengisi e-mel pemilik.
+- Sistem ini untuk satu komputer. Untuk pindah ke komputer lain, guna Eksport dan Import sandaran.
 
 ## Kelas berpecah (versi menengah)
 Untuk dua kumpulan serentak (cth. PI/PM, FIZ/PRN): buat satu subjek dengan kod mengandungi `/`,
