@@ -27,6 +27,8 @@ Jika dua kelas belajar satu subjek bersama (cth. PJ Tahun 1 dan 2):
 2. Padam baris subjek yang sama bagi kelas kedua, supaya tidak terkira dua kali.
 3. Jana Jadual semula.
 
+**Pend. Islam dan Moral bagi dua kelas berpasangan:** buat satu subjek "PAI/PM", gabungkan kedua-dua kelas, kemudian isi **Guru** dan **Guru kedua** (guru Pend. Islam) serta **Guru ketiga** (guru Moral).
+
 Kedua-dua kelas mesti mempunyai waktu yang sama masanya. Untuk memindahkan petak gabungan, guna jadual kelas pertama.
 
 ## Penting

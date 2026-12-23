@@ -628,7 +628,7 @@ function prune(){const ok=new Set(sessions().map(s=>s.k));for(const k of Object.
 // guru kelas
 const gkOf=cid=>tch(cls(cid)?.gk);
 const gkKelas=tid=>S.classes.filter(c=>c.gk===tid&&tch(tid));
-const tids=a=>[a.tch,a.co].filter((x,i,r)=>x&&tch(x)&&r.indexOf(x)===i);
+const tids=a=>[a.tch,a.co,a.co2].filter((x,i,r)=>x&&tch(x)&&r.indexOf(x)===i);
 const tcodes=a=>tids(a).map(x=>tch(x).code).join("+")||"?";
 const tnames=a=>tids(a).map(x=>tch(x).name).join(" & ")||"?";
 const hasT=(a,id)=>tids(a).includes(id);
@@ -947,16 +947,17 @@ function renderData(){const dm=demand(),MP=maxDayP();
   flt.innerHTML=`<option value="">Semua kelas</option>`+S.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");flt.value=byId(S.classes,fv)?fv:"";
   const opt=(arr,v,lab)=>`<option value="">—</option>`+arr.map(x=>`<option value="${x.id}" ${x.id===v?"selected":""}>${esc(lab(x))}</option>`).join("");
   const rows=S.assigns.filter(a=>!flt.value||kls(a).includes(flt.value));
-  $("#tblAssigns").innerHTML=`<tr><th>Kelas</th><th title="Pilih jika dua kelas belajar bersama untuk subjek ini">Gabung dengan kelas</th><th>Subjek</th><th>Guru</th><th>Guru kedua (jika 2 guru)</th><th style="width:90px">Waktu/minggu</th><th style="width:90px" title="Bilangan sesi 2 waktu berturut-turut">Sesi berkembar</th><th style="width:100px" title="Hadkan kepada waktu tertentu, cth 1-2 (waktu 1 dan 2) atau 1,2,5. Kosong = semua waktu.">Waktu dibenarkan</th><th style="width:36px"></th></tr>`+
+  $("#tblAssigns").innerHTML=`<tr><th>Kelas</th><th title="Pilih jika dua kelas belajar bersama untuk subjek ini">Gabung dengan kelas</th><th>Subjek</th><th>Guru</th><th>Guru kedua (jika 2 guru)</th><th title="Cth. kelas digabung dengan 2 guru Pendidikan Islam dan 1 guru Moral">Guru ketiga</th><th style="width:90px">Waktu/minggu</th><th style="width:90px" title="Bilangan sesi 2 waktu berturut-turut">Sesi berkembar</th><th style="width:100px" title="Hadkan kepada waktu tertentu, cth 1-2 (waktu 1 dan 2) atau 1,2,5. Kosong = semua waktu.">Waktu dibenarkan</th><th style="width:36px"></th></tr>`+
     rows.map(a=>`<tr><td><select data-c="assigns" data-id="${a.id}" data-f="cls">${opt(S.classes,a.cls,x=>x.name)}</select></td>
     <td><select data-c="assigns" data-id="${a.id}" data-f="g2">${opt(S.classes.filter(x=>x.id!==a.cls),a.g2,x=>x.name)}</select></td>
     <td><select data-c="assigns" data-id="${a.id}" data-f="subj">${opt(S.subjects,a.subj,x=>x.code+" – "+x.name)}</select></td>
     <td><select data-c="assigns" data-id="${a.id}" data-f="tch">${opt(S.teachers,a.tch,x=>x.name)}</select></td>
     <td><select data-c="assigns" data-id="${a.id}" data-f="co">${opt(S.teachers,a.co,x=>x.name)}</select></td>
+    <td><select data-c="assigns" data-id="${a.id}" data-f="co2">${opt(S.teachers,a.co2,x=>x.name)}</select></td>
     <td><input type="number" min="0" max="20" data-c="assigns" data-id="${a.id}" data-f="n" value="${a.n}"></td>
     <td><input type="number" min="0" max="10" data-c="assigns" data-id="${a.id}" data-f="nd" value="${a.nd!=null?a.nd:(a.dbl?Math.floor((+a.n||0)/2):0)}"></td>
     <td><input data-c="assigns" data-id="${a.id}" data-f="win" placeholder="semua" value="${esc(a.win||"")}"></td>
-    <td><button class="btn sm del" data-del="assigns" data-id="${a.id}">✕</button></td></tr>`).join("")||`<tr><td class="muted" colspan="9">Belum ada beban tugas.</td></tr>`}
+    <td><button class="btn sm del" data-del="assigns" data-id="${a.id}">✕</button></td></tr>`).join("")||`<tr><td class="muted" colspan="10">Belum ada beban tugas.</td></tr>`}
 $("#tab-data").addEventListener("change",e=>{const el=e.target;
   if(el.id==="asgFilter"){renderData();return}
   const c=el.dataset.c;if(!c)return;const o=byId(S[c],el.dataset.id);if(!o)return;const f=el.dataset.f;
