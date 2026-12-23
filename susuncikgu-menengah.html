@@ -1266,20 +1266,21 @@ function parseRoz(buf){
   const zero=(p,n)=>{for(let i=0;i<n;i++)if(d[p+i]!==0)return false;return true};
   const subs=new Map(),teachers=[],classes=[],lessons=[];
   for(let i=0;i+27<N;i++){
-    if(!(d[i+9]===0&&d[i+10]===1&&d[i+11]===0&&zero(i+20,7)&&d[i+27]===2))continue;
+    if(!(d[i+9]===0&&d[i+10]===1&&d[i+11]===0&&zero(i+20,7)&&(d[i+27]===2||d[i+27]===0)))continue;
     const p=i+27;const[name,q]=str(p+1);const[short,r]=str(q);if(!name)continue;
     if(name==="CLASSTT"){const[nm,a]=str(r+0);const k=I(a+5);if(!short||k<1||k>60)continue;
       const gids=[];for(let j=0;j<k;j++)gids.push(I(a+9+4*j));classes.push({name:short,gids})}
     else if(zero(r,14))teachers.push({name,code:short});
     else if(d[r]===0&&I(r+1)===-1&&I(r+5)===0&&I(r+9)===-1){const id=I(p-54);if(id>=0&&id<500&&!subs.has(id))subs.set(id,{name,code:short})}
   }
-  // rekod beban: [subjek][senarai kumpulan][senarai guru][senarai minggu] diikuti penanda tetap
+  // rekod beban: [subjek][kumpulan][guru][minggu] dan kadang-kadang [bilik] sebelum minggu, diikuti penanda tetap
+  const semuaGid=new Set(classes.flatMap(c=>c.gids));
   const tail=p=>zero(p,8)&&I(p+8)===-1&&I(p+12)===-1&&(I(p+16)===0||I(p+16)===-1)&&I(p+20)===-1;
   for(let q=200;q+24<N;q++){if(!tail(q))continue;
     for(let s=q-16;s>q-200&&s>=21;s--){const sj=I(s);if(!subs.has(sj))continue;let p=s+4;const L=[];
-      for(let l=0;l<3;l++){const n=I(p);if(n<0||n>12)break;const a=[];for(let j=0;j<n;j++)a.push(I(p+4+4*j));L.push(a);p+=4+4*n}
-      if(L.length<3||p!==q)continue;const[g,t,w]=L;
-      if(!g.length||!w.length||!g.every(x=>x>=0&&x<2000)||!t.every(x=>x>=0&&x<teachers.length))continue;
+      for(let l=0;l<4;l++){const n=I(p);if(n<0||n>60)break;const a=[];for(let j=0;j<n;j++)a.push(I(p+4+4*j));L.push(a);p+=4+4*n;if(l>=2&&p===q)break}
+      if(L.length<3||p!==q)continue;const[g,t]=L,w=L[L.length-1];
+      if(!g.length||!w.length||!g.every(x=>semuaGid.has(x))||!t.every(x=>x>=0&&x<teachers.length))continue;
       const len=I(s-21)+1,count=I(s-17);
       if(len>=1&&len<=8&&count>=0&&count<=60)lessons.push({sj,g,t,len,count});break}}
   return{subs,teachers,classes,lessons}}
