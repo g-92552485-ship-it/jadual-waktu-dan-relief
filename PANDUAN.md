@@ -31,6 +31,9 @@ Jika dua kelas belajar satu subjek bersama (cth. PJ Tahun 1 dan 2):
 
 Kedua-dua kelas mesti mempunyai waktu yang sama masanya. Untuk memindahkan petak gabungan, guna jadual kelas pertama.
 
+## Kemas kini
+Di muka depan, tekan **Muat turun versi terkini** (perlu internet). Eksport sandaran dahulu, muat turun zip, extract dan buka. Jika data tidak muncul, **Import sandaran**.
+
 ## Penting
 - Data disimpan dalam pelayar komputer itu sahaja. Eksport sandaran (.json) selalu.
 - Sistem ini untuk satu komputer. Untuk pindah ke komputer lain, guna Eksport dan Import sandaran.
