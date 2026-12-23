@@ -1298,7 +1298,7 @@ function rozToData(R){
       a.n+=l.len*l.count;if(l.len===2)a.nd+=l.count;A.set(k,a);usedC.add(c);usedS.add(l.sj);l.t.slice(0,2).forEach(x=>usedT.add(x))}}
   R.teachers.forEach((t,i)=>out.teachers.push({id:"rt"+i,name:t.name,code:t.code||t.name.slice(0,4),maxDay:10,off:[]}));
   R.classes.forEach((c,i)=>{if(usedC.has(i))out.classes.push({id:"rc"+i,name:c.name,maxP:0})});
-  [...usedS].sort((a,b)=>a-b).forEach((id,i)=>{const s=R.subs.get(id);out.subjects.push({id:"rs"+id,code:s.code||s.name,name:s.name,color:PAL[i%PAL.length],khas:/pembentukan/i.test(s.name)})});
+  [...usedS].sort((a,b)=>a-b).forEach((id,i)=>{const s=R.subs.get(id);out.subjects.push({id:"rs"+id,code:s.code||s.name,name:s.name,color:PAL[i%PAL.length],khas:/pembentukan/i.test(s.name),pref:/jasmani/i.test(s.name)||/(^|-)PJ$/i.test(s.code)?"wajib":""})});
   let i=0;for(const a of A.values())out.assigns.push({id:"ra"+i++,cls:"rc"+a.c,subj:"rs"+a.sj,tch:"rt"+a.t,co:a.co!=null?"rt"+a.co:"",n:a.n,nd:a.nd});
   if(tiadaGuru)out.nota.push(`${tiadaGuru} baris tanpa guru tidak diimport`);
   if(gabung)out.nota.push(`${gabung} kelas gabungan dipecahkan ikut kelas – semak`);
