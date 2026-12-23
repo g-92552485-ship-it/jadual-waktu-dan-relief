@@ -243,6 +243,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
 .hcard p{margin:0;color:var(--muted);font-size:16px;line-height:1.4}
 .hcard p b{color:var(--ink)}
 .hcard p .warn{color:var(--red);font-weight:700}
+.saveadd{display:inline-flex;gap:8px;flex-wrap:wrap}
 .upd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:24px;font-size:14px}
 .upd a{text-decoration:none}
 .hsmall .hcard{border-radius:20px;padding:16px 18px;gap:14px;box-shadow:6px 6px 0 var(--ink)}
@@ -336,7 +337,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/14MWXkijz7iX5t4YPMwgFQqq5UtK9LApK" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>1.3</b> (23 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>1.4</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -418,16 +419,16 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
   <section id="tab-data" hidden>
     <div class="two">
       <div class="panel">
-        <div class="row" style="justify-content:space-between"><h2>Guru</h2><button class="btn sm pri" data-add="teachers">+ Guru</button></div>
+        <div class="row" style="justify-content:space-between"><h2>Guru</h2><span class="saveadd"><button class="btn sm smpn" type="button">💾 Simpan</button> <button class="btn sm pri" data-add="teachers">+ Guru</button></span></div>
         <div class="scroll"><table class="tt" id="tblTeachers"></table></div>
       </div>
       <div class="panel" style="gap:18px">
         <div class="panel" style="padding:0;border:0">
-          <div class="row" style="justify-content:space-between"><h2>Kelas</h2><button class="btn sm pri" data-add="classes">+ Kelas</button></div>
+          <div class="row" style="justify-content:space-between"><h2>Kelas</h2><span class="saveadd"><button class="btn sm smpn" type="button">💾 Simpan</button> <button class="btn sm pri" data-add="classes">+ Kelas</button></span></div>
           <div class="scroll"><table class="tt" id="tblClasses"></table></div>
         </div>
         <div class="panel" style="padding:0;border:0">
-          <div class="row" style="justify-content:space-between"><h2>Mata pelajaran</h2><button class="btn sm pri" data-add="subjects">+ Subjek</button></div>
+          <div class="row" style="justify-content:space-between"><h2>Mata pelajaran</h2><span class="saveadd"><button class="btn sm smpn" type="button">💾 Simpan</button> <button class="btn sm pri" data-add="subjects">+ Subjek</button></span></div>
           <div class="scroll"><table class="tt" id="tblSubjects"></table></div>
         </div>
       </div>
@@ -437,7 +438,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
         <h2>Beban tugas (siapa mengajar apa)</h2>
         <div class="row">
           <div class="f"><label>Tapis kelas</label><select id="asgFilter"></select></div>
-          <button class="btn sm pri" data-add="assigns">+ Baris</button>
+          <span class="saveadd"><button class="btn sm smpn" type="button">💾 Simpan</button> <button class="btn sm pri" data-add="assigns">+ Baris</button></span>
         </div>
       </div>
       <p class="muted" style="margin:0"><b>Sesi berkembar</b> = bilangan sesi 2 waktu berturut-turut. Contoh: BM 11 waktu dengan 4 sesi berkembar = 4 × 2 waktu + 3 × 1 waktu.</p>
@@ -566,6 +567,8 @@ const DEF_LOGO=""; // logo lalai sekolah (diisi semasa publish)
 const LOGO=()=>S.logo||DEF_LOGO;
 const logoHead=()=>LOGO()?`<img src="${LOGO()}" alt="">`:"";
 function save(){if(!LS.set(KEY,JSON.stringify(S)))toast("Tidak dapat simpan dalam pelayar – eksport sandaran");window.CLOUD?.push()}
+// Data disimpan automatik; butang Simpan memberi pengesahan kepada pengguna
+document.addEventListener("click",e=>{if(!e.target.closest(".smpn"))return;toast(LS.set(KEY,JSON.stringify(S))?"✔ Disimpan":"Tidak dapat simpan dalam pelayar – eksport sandaran")});
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2800)}
 
 /* ---------- masa ---------- */
