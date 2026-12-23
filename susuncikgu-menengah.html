@@ -64,6 +64,17 @@ table.tt th{font-size:12px;color:var(--muted)}
 table.tt input,table.tt select{width:100%;border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:5px 6px;min-width:0}
 table.tt input[type=checkbox]{width:auto}
 table.tt input[type=color]{padding:0;height:28px;width:44px}
+/* Borang data: setiap bahagian selebar penuh supaya nama mudah ditaip dan dibaca */
+#tab-data .two{grid-template-columns:minmax(0,1fr)}
+#tab-data .two .panel{min-width:0}
+#tblTeachers input[data-f=name]{min-width:240px}
+#tblClasses input[data-f=name]{min-width:150px}
+#tblClasses select{min-width:170px}
+#tblSubjects th:first-child{width:90px!important}
+#tblSubjects input[data-f=code]{min-width:76px}
+#tblSubjects input[data-f=name]{min-width:300px;font-size:14px;padding:8px 10px}
+#tblSubjects select[data-f=pref]{min-width:180px}
+#tblAssigns select{min-width:170px}
 .num{font-family:var(--mono);font-size:12.5px}
 .scroll{overflow-x:auto}
 .over{color:var(--red);font-weight:700}
