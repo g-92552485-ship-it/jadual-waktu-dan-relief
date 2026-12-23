@@ -21,6 +21,14 @@ Tetapan → **Import fail aSc (.roz)**. Yang diambil: guru, kelas, subjek dan be
 Masa persekolahan dan susunan waktu dalam aSc **tidak** diambil; semak Tetapan dan beban, kemudian Jana Jadual.
 Import menggantikan data sedia ada, jadi eksport sandaran dahulu.
 
+## Gabung kelas
+Jika dua kelas belajar satu subjek bersama (cth. PJ Tahun 1 dan 2):
+1. Guru, Kelas & Beban → pada baris beban kelas pertama, pilih kelas kedua di **Gabung dengan kelas**.
+2. Padam baris subjek yang sama bagi kelas kedua, supaya tidak terkira dua kali.
+3. Jana Jadual semula.
+
+Kedua-dua kelas mesti mempunyai waktu yang sama masanya. Untuk memindahkan petak gabungan, guna jadual kelas pertama.
+
 ## Penting
 - Data disimpan dalam pelayar komputer itu sahaja. Eksport sandaran (.json) selalu.
 - Sistem ini untuk satu komputer. Untuk pindah ke komputer lain, guna Eksport dan Import sandaran.

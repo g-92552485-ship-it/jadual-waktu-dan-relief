@@ -613,6 +613,13 @@ function longestRun(L){L=L.slice().sort((a,b)=>a[0]-b[0]);let best=0,cur=0,end=-
 function winSet(a){const t=String(a?.win||"").trim();if(!t)return null;const o=new Set();for(const part of t.split(/[,\s]+/)){const m=part.match(/^(\d+)(?:-(\d+))?$/);if(!m)continue;const x=+m[1],y=+(m[2]||m[1]);for(let i=Math.min(x,y);i<=Math.max(x,y);i++)o.add(i)}return o.size?o:null}
 const slotLabel=x=>x.type==="k"?(S.khas.short||"SK"):String(x.wn);
 
+/* ---------- gabung kelas ---------- */
+// Satu baris beban boleh melibatkan kelas kedua (a.g2): kedua-dua kelas belajar bersama pada masa yang sama
+const kls=a=>a.g2&&a.g2!==a.cls&&cls(a.g2)?[a.cls,a.g2]:[a.cls];
+const kName=a=>kls(a).map(x=>cls(x)?.name||"?").join(" & ");
+// kedudukan sesi dalam kelas kedua: slot yang masanya sama tepat (-1 jika tiada)
+function mateP(sl,p,len,sl2){const q=sl2.findIndex(x=>x.s===sl[p].s&&x.e===sl[p].e&&x.type===sl[p].type);if(q<0)return-1;
+  for(let i=1;i<len;i++){const x=sl2[q+i],y=sl[p+i];if(!x||!y||x.s!==y.s||x.e!==y.e||x.type!==y.type||sl2[q+i-1].e!==x.s)return-1}return q}
 /* ---------- sesi ---------- */
 function sessions(){const out=[];for(const a of S.assigns){if(!cls(a.cls)||!sub(a.subj)||!tch(a.tch))continue;if(follow()&&sub(a.subj).khas)continue;let n=+a.n||0,i=0;
   let nd=sub(a.subj).khas?0:Math.min(Math.floor(n/2),Math.max(0,a.nd!=null?+a.nd||0:(a.dbl?Math.floor(n/2):0)));
@@ -630,9 +637,9 @@ const hasT=(a,id)=>tids(a).includes(id);
 // peraturan subjek: hari dibenarkan, maks kelas berlainan sehari, keutamaan masa
 const dayOK=(su,d)=>!su||!Array.isArray(su.days)||!!su.days[d];
 const subjDays=su=>S.days.filter((_,d)=>dayOK(su,d)).length||1;
-const desc=s=>`${sub(s.a.subj)?.code||"?"} ${cls(s.a.cls)?.name||"?"} (${tcodes(s.a)})`;
+const desc=s=>`${sub(s.a.subj)?.code||"?"} ${kName(s.a)} (${tcodes(s.a)})`;
 function slotName(c,d,p){const x=daySlots(c,d)[p];return`${S.days[d]?.n||"?"} ${x?(x.type==="k"?S.khas.short:"W"+x.wn)+" "+tm(x.s,x.e):"?"}`}
-function clearClass(cid){for(const k of Object.keys(S.place)){const a=byId(S.assigns,k.split("#")[0]);if(a&&a.cls===cid&&!S.place[k].lock)delete S.place[k]}}
+function clearClass(cid){for(const k of Object.keys(S.place)){const a=byId(S.assigns,k.split("#")[0]);if(a&&kls(a).includes(cid)&&!S.place[k].lock)delete S.place[k]}}
 
 function staticBad(s,d,p,sl){
   const c=cls(s.a.cls),t=tch(s.a.tch),isK=!!sub(s.a.subj)?.khas,kl=S.khas.label||"slot khas";sl=sl||daySlots(c,d);
@@ -644,6 +651,9 @@ function staticBad(s,d,p,sl){
     if(i>0&&sl[p+i-1].e!==x.s)return"waktu berkembar merentasi rehat"}
   {const W=winSet(s.a);if(W)for(let i=0;i<s.len;i++){const x=sl[p+i];if(x.type!=="w"||!W.has(x.wn))return`hanya waktu ${s.a.win} untuk ${sub(s.a.subj)?.code} ${c?.name}`}}
   {const su=sub(s.a.subj);if(su?.pref==="wajib"&&sl.rehat&&p+s.len-1>=sl.rehat.at)return`${su.code} wajib sebelum rehat`}
+  if(kls(s.a).length>1){const c2=cls(s.a.g2),sl2=daySlots(c2,d),q=mateP(sl,p,s.len,sl2);
+    if(q<0)return`masa ${c.name} dan ${c2.name} tidak sama pada slot ini`;
+    if(sub(s.a.subj)?.pref==="wajib"&&sl2.rehat&&q+s.len-1>=sl2.rehat.at)return`${sub(s.a.subj).code} wajib sebelum rehat (${c2.name})`}
   const s0=sl[p].s,e0=extEnd(sl,p,s.len),b=blockedAt(d,s0,e0);if(b)return"slot tertutup ("+b+")";
   if(e0>sl[p+s.len-1].e&&sub(s.a.subj)?.noKhas)return`${sub(s.a.subj).code} tidak boleh bersambung dengan ${S.khas.short}`;
   if(e0>sl[p+s.len-1].e)for(const id of tids(s.a))if(tch(id).noKhas)return`${tch(id).name} tidak boleh mengajar ${S.khas.short} (waktu sebelum ${S.khas.short})`;
@@ -654,6 +664,7 @@ function buildOcc(){const ss=sessions(),byK={},C={},TI={},IV={},DS={};
   const slotsC=(cid,d)=>DS[cid+"|"+d]??=daySlots(cls(cid),d);
   for(const s of ss){byK[s.k]=s;const pl=S.place[s.k];if(!pl)continue;const sl=slotsC(s.a.cls,pl.d);
     for(let i=0;i<s.len;i++)((C[s.a.cls]??={})[pl.d+"-"+(pl.p+i)]??=[]).push(s.k);
+    if(kls(s.a).length>1&&sl[pl.p]){const q=mateP(sl,pl.p,s.len,slotsC(s.a.g2,pl.d));if(q>=0)for(let i=0;i<s.len;i++)((C[s.a.g2]??={})[pl.d+"-"+(q+i)]??=[]).push(s.k)}
     const a=sl[pl.p],b=sl[pl.p+s.len-1];if(a&&b){IV[s.k]={d:pl.d,s:a.s,e:extEnd(sl,pl.p,s.len),se:b.e};for(const id of tids(s.a))((TI[id]??={})[pl.d]??=[]).push(s.k)}}
   return{ss,byK,C,TI,IV,slotsC}}
 
@@ -661,14 +672,17 @@ function dynBad(O,s,d,p,ignore){
   const sl=O.slotsC(s.a.cls,d),sb=staticBad(s,d,p,sl);if(sb)return sb;
   for(let i=0;i<s.len;i++){const ck=(O.C[s.a.cls]?.[d+"-"+(p+i)]||[]).filter(k=>k!==s.k&&!ignore.has(k));
     if(ck.length)return`kelas sudah ada ${sub(O.byK[ck[0]].a.subj)?.code} pada masa ini`}
+  if(kls(s.a).length>1){const q=mateP(sl,p,s.len,O.slotsC(s.a.g2,d));
+    for(let i=0;i<s.len;i++){const ck=(O.C[s.a.g2]?.[d+"-"+(q+i)]||[]).filter(k=>k!==s.k&&!ignore.has(k));
+      if(ck.length)return`${cls(s.a.g2).name} sudah ada ${sub(O.byK[ck[0]].a.subj)?.code} pada masa ini`}}
   const S0=sl[p].s,E0=extEnd(sl,p,s.len);
   for(const id of tids(s.a)){const t=tch(id);let load=s.len;
     for(const k of O.TI[id]?.[d]||[]){if(k===s.k||ignore.has(k))continue;const v=O.IV[k];
-      if(v.s<E0&&S0<v.e)return`${t.name} sedang mengajar ${cls(O.byK[k].a.cls).name} (${tm(v.s,v.e)})`;load+=O.byK[k].len}
+      if(v.s<E0&&S0<v.e)return`${t.name} sedang mengajar ${kName(O.byK[k].a)} (${tm(v.s,v.e)})`;load+=O.byK[k].len}
     if(load>(+t.maxDay||99))return`melebihi had ${t.maxDay} waktu sehari untuk ${t.name}`;
     const MR=MAXRUN();if(MR){const L=[[S0,E0,s.len]];for(const k of O.TI[id]?.[d]||[]){if(k===s.k||ignore.has(k))continue;const v=O.IV[k];L.push([v.s,v.e,O.byK[k].len])}
       if(longestRun(L)>MR)return`${t.name} akan mengajar lebih ${MR} waktu berturut-turut`}}
-  {const su=sub(s.a.subj),mp=+su.maxPer||0;if(mp){let n=s.len;for(const o of O.ss){if(o.k===s.k||ignore.has(o.k)||o.a.subj!==s.a.subj||o.a.cls!==s.a.cls)continue;const v=O.IV[o.k];if(v&&v.d===d)n+=o.len}
+  {const su=sub(s.a.subj),mp=+su.maxPer||0;if(mp){let n=s.len;for(const o of O.ss){if(o.k===s.k||ignore.has(o.k)||o.a.subj!==s.a.subj||!kls(o.a).some(x=>kls(s.a).includes(x)))continue;const v=O.IV[o.k];if(v&&v.d===d)n+=o.len}
     if(n>mp)return`${su.code} ${cls(s.a.cls).name} sudah cukup ${mp} waktu pada hari ini`}}
   {const su=sub(s.a.subj),ms=+su.maxSame||0;if(ms){const E1=sl[p+s.len-1].e;let n=0;for(const o of O.ss){if(o.k===s.k||ignore.has(o.k)||o.a.subj!==s.a.subj)continue;const v=O.IV[o.k];if(v&&v.d===d&&v.s<E1&&S0<v.se)n++}
     if(n>=ms)return`sudah ${n} kelas ${su.code} pada masa yang sama (had ${ms})`}}
@@ -682,7 +696,7 @@ function makeGenerator(mode){
   const ss=sessions(),N=ss.length,D=ND(),UN=UNIT(),T0=toMin(S.start),NU=Math.ceil((dayEnd()-T0)/UN)+1;
   const slc={};let SP=1;for(const c of S.classes)for(let d=0;d<D;d++){const sl=daySlots(c,d);slc[c.id+"|"+d]=sl;SP=Math.max(SP,sl.length)}
   const ci=new Map(S.classes.map((c,i)=>[c.id,i])),ti=new Map(S.teachers.map((t,i)=>[t.id,i]));
-  const sc=ss.map(s=>ci.get(s.a.cls)),sts=ss.map(s=>tids(s.a).map(x=>ti.get(x))),maxDay=S.teachers.map(t=>+t.maxDay||99);
+  const sc=ss.map(s=>ci.get(s.a.cls)),sc2=ss.map(s=>kls(s.a).length>1?ci.get(s.a.g2):-1),sts=ss.map(s=>tids(s.a).map(x=>ti.get(x))),maxDay=S.teachers.map(t=>+t.maxDay||99);
   const aIdx=new Map();const aKey=s=>s.a.cls+"|"+s.a.subj;ss.forEach(s=>{if(!aIdx.has(aKey(s)))aIdx.set(aKey(s),aIdx.size)});const NA=aIdx.size;
   const sa=ss.map(s=>aIdx.get(aKey(s))),aCnt=new Array(NA).fill(0);sa.forEach(a=>aCnt[a]++);
   const maxPer=ss.map(s=>+sub(s.a.subj).maxPer||0);
@@ -692,16 +706,17 @@ function makeGenerator(mode){
   const tDemand=new Array(S.teachers.length).fill(0);ss.forEach((s,i)=>sts[i].forEach(t=>tDemand[t]+=s.len));
   const tDem=i=>Math.max(0,...sts[i].map(t=>tDemand[t]));
   const statics=ss.map(s=>{const L=[];for(let d=0;d<D;d++){const sl=slc[s.a.cls+"|"+d];
-    for(let p=0;p<sl.length;p++)if(!staticBad(s,d,p,sl))L.push({d,p,u0:Math.floor((sl[p].s-T0)/UN),u1:Math.ceil((extEnd(sl,p,s.len)-T0)/UN),su1:Math.ceil((sl[p+s.len-1].e-T0)/UN),am:!sl.rehat||p+s.len-1<sl.rehat.at})}return L});
+    const sl2=kls(s.a).length>1?slc[s.a.g2+"|"+d]:null;
+    for(let p=0;p<sl.length;p++)if(!staticBad(s,d,p,sl))L.push({d,p,q:sl2?mateP(sl,p,s.len,sl2):-1,u0:Math.floor((sl[p].s-T0)/UN),u1:Math.ceil((extEnd(sl,p,s.len)-T0)/UN),su1:Math.ceil((sl[p+s.len-1].e-T0)/UN),am:!sl.rehat||p+s.len-1<sl.rehat.at})}return L});
   const fixed=[];ss.forEach((s,i)=>{const pl=S.place[s.k];if(pl&&(pl.lock||mode==="fill")){const x=statics[i].find(x=>x.d===pl.d&&x.p===pl.p);if(x)fixed.push([i,x])}});
   const NC=S.classes.length,NT=S.teachers.length;
   // waktu sebelum slot khas (mod ikut guru) mesti berisi supaya slot khas ada guru
   const preK=new Set();if(follow())S.classes.forEach((c,ci)=>{for(let d=0;d<D;d++){const sl=slc[c.id+"|"+d];sl.forEach((x,p)=>{if(x.type==="k"&&p>0&&sl[p-1].e===x.s)preK.add((ci*D+d)*SP+p-1)})}});
-  const coversPreK=(i,x)=>{for(let q=0;q<ss[i].len;q++)if(preK.has((sc[i]*D+x.d)*SP+x.p+q))return true;return false};
+  const coversPreK=(i,x)=>{for(let q=0;q<ss[i].len;q++)if(preK.has((sc[i]*D+x.d)*SP+x.p+q)||(sc2[i]>=0&&preK.has((sc2[i]*D+x.d)*SP+x.q+q)))return true;return false};
   function attempt(){
     const CG=new Int32Array(NC*D*SP).fill(-1),TG=new Int32Array(NT*D*NU).fill(-1);
     const TL=new Int16Array(NT*D),AD=new Int16Array(NA*D),pos=new Array(N).fill(null),isF=new Uint8Array(N);
-    const ciX=(i,x,q)=>(sc[i]*D+x.d)*SP+x.p+q,tiX=(t,x,u)=>(t*D+x.d)*NU+u;
+    const ciX=(i,x,q)=>(sc[i]*D+x.d)*SP+x.p+q,ciY=(i,x,q)=>(sc2[i]*D+x.d)*SP+x.q+q,tiX=(t,x,u)=>(t*D+x.d)*NU+u;
     const CNT=new Int16Array(NS*D*NC),DC=new Int16Array(NS*D),SG=new Int16Array(NS*D*NU);
     const sgX=(i,x,u)=>(ssub[i]*D+x.d)*NU+u;
     const sameOK=(i,x,ex)=>{const m=maxSame[ssub[i]];if(!m)return true;for(let u=x.u0;u<x.su1;u++){let c=SG[sgX(i,x,u)];
@@ -713,9 +728,9 @@ function makeGenerator(mode){
     const ck=(i,x)=>(ssub[i]*D+x.d)*NC+sc[i];
     const clsOK=(i,x)=>{const m=maxCls[ssub[i]];return!m||CNT[ck(i,x)]>0||DC[ssub[i]*D+x.d]<m};
     const prefPen=(i,x)=>pref[ssub[i]]==="pagi"||pref[ssub[i]]==="wajib"?(x.am?0:30)+x.p*.6:0;
-    const put=(i,x)=>{if(CNT[ck(i,x)]++===0)DC[ssub[i]*D+x.d]++;for(let u=x.u0;u<x.su1;u++)SG[sgX(i,x,u)]++;for(let q=0;q<ss[i].len;q++)CG[ciX(i,x,q)]=i;for(const t of sts[i]){for(let u=x.u0;u<x.u1;u++)TG[tiX(t,x,u)]=i;TL[t*D+x.d]+=ss[i].len}AD[sa[i]*D+x.d]++;pos[i]=x};
-    const take=i=>{const x=pos[i];if(--CNT[ck(i,x)]===0)DC[ssub[i]*D+x.d]--;for(let u=x.u0;u<x.su1;u++)SG[sgX(i,x,u)]--;for(let q=0;q<ss[i].len;q++)CG[ciX(i,x,q)]=-1;for(const t of sts[i]){for(let u=x.u0;u<x.u1;u++)TG[tiX(t,x,u)]=-1;TL[t*D+x.d]-=ss[i].len}AD[sa[i]*D+x.d]--;pos[i]=null};
-    const isFree=(i,x)=>{for(let q=0;q<ss[i].len;q++)if(CG[ciX(i,x,q)]>=0)return false;for(const t of sts[i])for(let u=x.u0;u<x.u1;u++)if(TG[tiX(t,x,u)]>=0)return false;return true};
+    const put=(i,x)=>{if(CNT[ck(i,x)]++===0)DC[ssub[i]*D+x.d]++;for(let u=x.u0;u<x.su1;u++)SG[sgX(i,x,u)]++;for(let q=0;q<ss[i].len;q++){CG[ciX(i,x,q)]=i;if(sc2[i]>=0)CG[ciY(i,x,q)]=i}for(const t of sts[i]){for(let u=x.u0;u<x.u1;u++)TG[tiX(t,x,u)]=i;TL[t*D+x.d]+=ss[i].len}AD[sa[i]*D+x.d]++;pos[i]=x};
+    const take=i=>{const x=pos[i];if(--CNT[ck(i,x)]===0)DC[ssub[i]*D+x.d]--;for(let u=x.u0;u<x.su1;u++)SG[sgX(i,x,u)]--;for(let q=0;q<ss[i].len;q++){CG[ciX(i,x,q)]=-1;if(sc2[i]>=0)CG[ciY(i,x,q)]=-1}for(const t of sts[i]){for(let u=x.u0;u<x.u1;u++)TG[tiX(t,x,u)]=-1;TL[t*D+x.d]-=ss[i].len}AD[sa[i]*D+x.d]--;pos[i]=null};
+    const isFree=(i,x)=>{for(let q=0;q<ss[i].len;q++)if(CG[ciX(i,x,q)]>=0||(sc2[i]>=0&&CG[ciY(i,x,q)]>=0))return false;for(const t of sts[i])for(let u=x.u0;u<x.u1;u++)if(TG[tiX(t,x,u)]>=0)return false;return true};
     const loadOK=(i,x)=>sts[i].every(t=>TL[t*D+x.d]+ss[i].len<=maxDay[t]);
     const loadSum=(i,x)=>sts[i].reduce((m,t)=>m+TL[t*D+x.d],0);
     for(const[i,x]of fixed)if(isFree(i,x)){put(i,x);isF[i]=1}
@@ -730,7 +745,7 @@ function makeGenerator(mode){
       let bx=null,bset=null;bs=1e9;
       for(const x of statics[i]){const set=new Set();let bad=false;
         const add=j=>{if(j<0||bad)return;if(isF[j]||(evBy[j]===i&&Math.random()<.85)){bad=true;return}set.add(j)};
-        for(let q=0;q<len;q++)add(CG[ciX(i,x,q)]);for(const t of sts[i])for(let u=x.u0;u<x.u1;u++)add(TG[tiX(t,x,u)]);
+        for(let q=0;q<len;q++){add(CG[ciX(i,x,q)]);if(sc2[i]>=0)add(CG[ciY(i,x,q)])}for(const t of sts[i])for(let u=x.u0;u<x.u1;u++)add(TG[tiX(t,x,u)]);
         if(bad)continue;let adc=AD[a*D+x.d];for(const j of set)if(pos[j].d===x.d&&sa[j]===a)adc--;
         if(adc>=cap[i]+(maxCls[ssub[i]]&&!maxPer[i]?1:0)||!clsOK(i,x)||!sameOK(i,x,set)||!runOK(i,x,set))continue;
         if(!sts[i].every(t=>{let tl=TL[t*D+x.d];for(const j of set)if(pos[j].d===x.d&&sts[j].includes(t))tl-=ss[j].len;return tl+len<=maxDay[t]}))continue;
@@ -752,13 +767,13 @@ function makeGenerator(mode){
 // Penggilap: pindah/tukar sesi subjek "pagi" yang jatuh selepas rehat ke waktu pagi kelas yang sama
 function polish(){let moved=0;
   for(let round=0;round<40;round++){const O=buildOcc();let done=false;
-    for(const s of O.ss){const pl=S.place[s.k];if(!pl||pl.lock||sub(s.a.subj).pref!=="pagi")continue;
+    for(const s of O.ss){const pl=S.place[s.k];if(!pl||pl.lock||sub(s.a.subj).pref!=="pagi"||kls(s.a).length>1)continue;
       const sl=O.slotsC(s.a.cls,pl.d);if(!sl.rehat||pl.p+s.len-1<sl.rehat.at)continue;
       const cands=[];
       for(let d=0;d<ND();d++){const s2=O.slotsC(s.a.cls,d),lim=s2.rehat?s2.rehat.at:s2.length;
         for(let p=0;p+s.len-1<lim;p++){const ks=O.C[s.a.cls]?.[d+"-"+p]||[];
           if(!ks.length){if(!dynBad(O,s,d,p,new Set()))cands.push(()=>{S.place[s.k]={...pl,d,p}})}
-          else if(ks.length===1){const o=O.byK[ks[0]];if(sub(o.a.subj).pref==="pagi"||o.len!==s.len||S.place[o.k].p!==p)continue;
+          else if(ks.length===1){const o=O.byK[ks[0]];if(sub(o.a.subj).pref==="pagi"||kls(o.a).length>1||o.len!==s.len||S.place[o.k].p!==p)continue;
             if(swapInfo(O,s,o)==="swap"){const po=S.place[o.k];cands.push(()=>{S.place[s.k]={...po,lock:false};S.place[o.k]={...pl,lock:po.lock}})}}}}
       if(cands.length){cands[Math.floor(Math.random()*cands.length)]();moved++;done=true;break}}
     if(!done)break}
@@ -769,6 +784,7 @@ let generating=false;
 function placeR(k,depth,ban,deadline){const O=buildOcc(),s=O.byK[k],c=cls(s.a.cls),G=O.C[c.id]||{},opts=[];
   for(let d=0;d<ND();d++){const sl=O.slotsC(c.id,d);for(let p=0;p+s.len<=sl.length;p++){if(staticBad(s,d,p,sl))continue;const occ=new Set();
     for(let i=0;i<s.len;i++)(G[d+"-"+(p+i)]||[]).forEach(x=>occ.add(x));
+    if(kls(s.a).length>1){const q=mateP(sl,p,s.len,O.slotsC(s.a.g2,d));for(let i=0;i<s.len;i++)(O.C[s.a.g2]?.[d+"-"+(q+i)]||[]).forEach(x=>{if(x!==k)occ.add(x)})}
     {const s0=sl[p].s,e0=extEnd(sl,p,s.len);for(const id of tids(s.a))for(const x of O.TI[id]?.[d]||[]){const v=O.IV[x];if(x!==k&&v.s<e0&&s0<v.e)occ.add(x)}}
     if([...occ].some(x=>S.place[x].lock||ban.has(x))||(occ.size&&!depth)||dynBad(O,s,d,p,occ))continue;opts.push({d,p,occ})}}
   opts.sort((a,b)=>a.occ.size-b.occ.size);
@@ -782,7 +798,7 @@ function repairGen(){const before=JSON.parse(JSON.stringify(S.place));let out=0;
   const un=sessions().filter(s=>!S.place[s.k]).map(s=>s.k);let ok=0;
   for(const k of un)if(placeR(k,2,new Set(),performance.now()+3000)||placeR(k,3,new Set(),performance.now()+5000))ok++;
   const O=buildOcc(),moved=Object.keys(S.place).filter(k=>!before[k]||before[k].d!==S.place[k].d||before[k].p!==S.place[k].p).filter(k=>O.byK[k]);
-  return{out,left:un.length-ok,moved:moved.map(k=>{const s=O.byK[k],v=O.IV[k];return`${sub(s.a.subj).code} ${cls(s.a.cls).name} → ${S.days[v.d].n} ${tm(v.s,v.se)}`})}}
+  return{out,left:un.length-ok,moved:moved.map(k=>{const s=O.byK[k],v=O.IV[k];return`${sub(s.a.subj).code} ${kName(s.a)} → ${S.days[v.d].n} ${tm(v.s,v.se)}`})}}
 // Jika penjana masih tertinggal sesi: alihkan sesi lain yang tidak dikunci untuk beri ruang (peraturan sama seperti dynBad)
 async function fillLeft(ms){
   const left=()=>sessions().filter(x=>!S.place[x.k]),cost=L=>L.reduce((m,x)=>m+x.len,0);
@@ -792,6 +808,7 @@ async function fillLeft(ms){
     for(let d=0;d<ND();d++){const sl=daySlots(c,d);for(let p=0;p<sl.length;p++){if(staticBad(s,d,p,sl))continue;
       const S0=sl[p].s,E0=extEnd(sl,p,s.len),ig=new Set();
       for(let i=0;i<s.len;i++)for(const k of O.C[s.a.cls]?.[d+"-"+(p+i)]||[])ig.add(k);
+      if(kls(s.a).length>1){const q=mateP(sl,p,s.len,daySlots(cls(s.a.g2),d));for(let i=0;i<s.len;i++)for(const k of O.C[s.a.g2]?.[d+"-"+(q+i)]||[])if(k!==s.k)ig.add(k)}
       for(const id of tids(s.a))for(const k of O.TI[id]?.[d]||[]){const v=O.IV[k];if(v.s<E0&&S0<v.e)ig.add(k)}
       let why=dynBad(O,s,d,p,ig);
       for(let g=0;why&&g<4;g++){const near=tids(s.a).flatMap(id=>O.TI[id]?.[d]||[]).filter(k=>!ig.has(k));if(!near.length)break;ig.add(near[Math.random()*near.length|0]);why=dynBad(O,s,d,p,ig)}
@@ -904,7 +921,7 @@ $("#btnWipe").onclick=()=>{if(confirm("Padam SEMUA data jadual dalam pelayar ini
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 
 /* ---------- data ---------- */
-function demand(){const ss=sessions(),C={},K={},T={};for(const s of ss){if(sub(s.a.subj).khas)K[s.a.cls]=(K[s.a.cls]||0)+1;else C[s.a.cls]=(C[s.a.cls]||0)+s.len;for(const id of tids(s.a))T[id]=(T[id]||0)+s.len}return{C,K,T}}
+function demand(){const ss=sessions(),C={},K={},T={};for(const s of ss){if(sub(s.a.subj).khas)K[s.a.cls]=(K[s.a.cls]||0)+1;else for(const c of kls(s.a))C[c]=(C[c]||0)+s.len;for(const id of tids(s.a))T[id]=(T[id]||0)+s.len}return{C,K,T}}
 function classSlots(c,type){let n=0;S.days.forEach((_,d)=>{for(const x of daySlots(c,d))if(x.type===type&&!blockedAt(d,x.s,x.e))n++});return n}
 function guessTpl(name){const m=String(name).match(/\d/);const y=m?+m[0]:0;return byId(S.templates,y===1?"t1":y>=4?"ma":"m23")?.id||S.templates[0].id}
 function renderData(){const dm=demand(),MP=maxDayP();
@@ -933,21 +950,24 @@ function renderData(){const dm=demand(),MP=maxDayP();
   const flt=$("#asgFilter"),fv=flt.value;
   flt.innerHTML=`<option value="">Semua kelas</option>`+S.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");flt.value=byId(S.classes,fv)?fv:"";
   const opt=(arr,v,lab)=>`<option value="">—</option>`+arr.map(x=>`<option value="${x.id}" ${x.id===v?"selected":""}>${esc(lab(x))}</option>`).join("");
-  const rows=S.assigns.filter(a=>!flt.value||a.cls===flt.value);
-  $("#tblAssigns").innerHTML=`<tr><th>Kelas</th><th>Subjek</th><th>Guru</th><th>Guru kedua (kumpulan serentak)</th><th style="width:90px">Waktu/minggu</th><th style="width:90px" title="Bilangan sesi 2 waktu berturut-turut">Sesi berkembar</th><th style="width:100px" title="Hadkan kepada waktu tertentu, cth 1-2 (waktu 1 dan 2) atau 1,2,5. Kosong = semua waktu.">Waktu dibenarkan</th><th style="width:36px"></th></tr>`+
+  const rows=S.assigns.filter(a=>!flt.value||kls(a).includes(flt.value));
+  $("#tblAssigns").innerHTML=`<tr><th>Kelas</th><th title="Pilih jika dua kelas belajar bersama untuk subjek ini">Gabung dengan kelas</th><th>Subjek</th><th>Guru</th><th>Guru kedua (kumpulan serentak)</th><th style="width:90px">Waktu/minggu</th><th style="width:90px" title="Bilangan sesi 2 waktu berturut-turut">Sesi berkembar</th><th style="width:100px" title="Hadkan kepada waktu tertentu, cth 1-2 (waktu 1 dan 2) atau 1,2,5. Kosong = semua waktu.">Waktu dibenarkan</th><th style="width:36px"></th></tr>`+
     rows.map(a=>`<tr><td><select data-c="assigns" data-id="${a.id}" data-f="cls">${opt(S.classes,a.cls,x=>x.name)}</select></td>
+    <td><select data-c="assigns" data-id="${a.id}" data-f="g2">${opt(S.classes.filter(x=>x.id!==a.cls),a.g2,x=>x.name)}</select></td>
     <td><select data-c="assigns" data-id="${a.id}" data-f="subj">${opt(S.subjects,a.subj,x=>x.code+" – "+x.name)}</select></td>
     <td><select data-c="assigns" data-id="${a.id}" data-f="tch">${opt(S.teachers,a.tch,x=>x.name)}</select></td>
     <td><select data-c="assigns" data-id="${a.id}" data-f="co">${opt(S.teachers,a.co,x=>x.name)}</select></td>
     <td><input type="number" min="0" max="20" data-c="assigns" data-id="${a.id}" data-f="n" value="${a.n}"></td>
     <td><input type="number" min="0" max="10" data-c="assigns" data-id="${a.id}" data-f="nd" value="${a.nd!=null?a.nd:(a.dbl?Math.floor((+a.n||0)/2):0)}"></td>
     <td><input data-c="assigns" data-id="${a.id}" data-f="win" placeholder="semua" value="${esc(a.win||"")}"></td>
-    <td><button class="btn sm del" data-del="assigns" data-id="${a.id}">✕</button></td></tr>`).join("")||`<tr><td class="muted" colspan="8">Belum ada beban tugas.</td></tr>`}
+    <td><button class="btn sm del" data-del="assigns" data-id="${a.id}">✕</button></td></tr>`).join("")||`<tr><td class="muted" colspan="9">Belum ada beban tugas.</td></tr>`}
 $("#tab-data").addEventListener("change",e=>{const el=e.target;
   if(el.id==="asgFilter"){renderData();return}
   const c=el.dataset.c;if(!c)return;const o=byId(S[c],el.dataset.id);if(!o)return;const f=el.dataset.f;
   if(f==="days"){o.days=S.days.map((_,d)=>dayOK(o,d)?1:0);o.days[+el.dataset.di]=el.checked?1:0;if(!o.days.some(Boolean)){o.days[+el.dataset.di]=1;toast("Sekurang-kurangnya satu hari")}}
   else o[f]=el.type==="checkbox"?el.checked:["maxDay","maxP","n","nd","maxCls","maxSame","maxPer"].includes(f)?Math.max(0,+el.value||0):el.value;
+  if(c==="assigns"&&(f==="g2"||f==="cls")){if(o.g2===o.cls)o.g2="";for(const k of Object.keys(S.place))if(k.split("#")[0]===o.id)delete S.place[k];
+    if(o.g2)toast("Kelas digabung – tekan Jana Jadual semula")}
   if(c==="classes"&&(f==="tpl"||f==="maxP")){clearClass(o.id);toast("Susunan kelas ini dikosongkan – sila jana semula")}
   prune();save();renderAll()});
 $("#tab-data").addEventListener("click",e=>{
@@ -985,7 +1005,7 @@ function renderBoard(){
   if(!byId(list,view.id))view.id=list[0]?.id||"";LS.set(KEY+".view",JSON.stringify(view));
   $("#viewIdBox").hidden=view.m==="induk";$("#viewIdLbl").textContent=view.m==="guru"?"Guru":"Kelas";
   vi.innerHTML=list.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");vi.value=view.id;
-  const O=buildOcc();if(sel&&(!O.byK[sel]||view.m!=="kelas"||O.byK[sel].a.cls!==view.id))sel=null;
+  const O=buildOcc();if(sel&&(!O.byK[sel]||view.m!=="kelas"||!kls(O.byK[sel].a).includes(view.id)))sel=null;
   $("#selBar").innerHTML="";$("#legend").innerHTML="";$("#trayBox").innerHTML="";
   if(view.m==="induk"){$("#gkBar").hidden=true;$("#board").innerHTML=masterHTML(O);$("#legend").innerHTML=`<span>Paparan ikut jam loceng (setiap lajur kecil = ${Math.max(UNIT(),Math.round((+S.dur||30)/2))} minit). Klik nama kelas untuk ubah suai.</span>`;return}
   if(!view.id){$("#board").innerHTML=`<p class="muted">Tambah ${view.m==="guru"?"guru":"kelas"} dahulu di tab 2.</p>`;return}
@@ -995,28 +1015,28 @@ function renderBoard(){
   else{$("#board").innerHTML=classHTML(O,view.id,true)+classKey(view.id);
     $("#legend").innerHTML=`<span>Klik satu sesi untuk memilih, kemudian klik tempat baharu.</span><span><i style="background:var(--ok)"></i>Boleh pindah</span><span><i style="background:var(--accent)"></i>Boleh tukar</span><span><i style="background:var(--red)"></i>Bertindih</span><span>🔒 Dikunci</span>`}
   if(sel){const s=O.byK[sel],pl=S.place[sel];
-    $("#selBar").innerHTML=`<div class="selbar"><b>${esc(sub(s.a.subj).code)}</b> ${esc(cls(s.a.cls).name)} · ${esc(tnames(s.a))} · ${s.len} waktu ${pl?`· ${esc(slotName(cls(s.a.cls),pl.d,pl.p))}`:"· belum disusun"}
+    $("#selBar").innerHTML=`<div class="selbar"><b>${esc(sub(s.a.subj).code)}</b> ${esc(kName(s.a))} · ${esc(tnames(s.a))} · ${s.len} waktu ${pl?`· ${esc(slotName(cls(s.a.cls),pl.d,pl.p))}`:"· belum disusun"}
       <span class="muted">Klik petak <b style="color:var(--ok)">hijau</b> untuk pindah, <b>kuning</b> untuk tukar.</span>
       ${pl?`<button class="btn sm" data-act="lock">${pl.lock?"🔓 Buka kunci":"🔒 Kunci"}</button><button class="btn sm" data-act="out">Keluarkan</button>`:""}
       <button class="btn sm" data-act="cancel">Batal</button></div>`}
   const key=view.m==="guru"?"tch":"cls",un=O.ss.filter(s=>!S.place[s.k]&&s.a[key]===view.id),tot=O.ss.filter(s=>s.a[key]===view.id);
   $("#trayBox").innerHTML=`<h3 style="margin:6px 0">Belum disusun (${un.length} daripada ${tot.length} sesi)</h3>`+(un.length?`<div class="tray">${un.map(s=>
-    `<span class="chip ${sel===s.k?"on":""}" style="--c:${sub(s.a.subj).color}" data-chip="${s.k}"><b>${esc(sub(s.a.subj).code)}</b> ${esc(view.m==="guru"?cls(s.a.cls).name:tcodes(s.a))} · ${s.len}w</span>`).join("")}</div>`:`<p class="muted" style="margin:0">Semua sesi telah disusun.</p>`)}
+    `<span class="chip ${sel===s.k?"on":""}" style="--c:${sub(s.a.subj).color}" data-chip="${s.k}"><b>${esc(sub(s.a.subj).code)}</b> ${esc(view.m==="guru"?kName(s.a):tcodes(s.a))} · ${s.len}w</span>`).join("")}</div>`:`<p class="muted" style="margin:0">Semua sesi telah disusun.</p>`)}
 
-function targetMarks(O,cid){const s=O.byK[sel],G=O.C[cid]||{},M={},c=cls(cid);
+function targetMarks(O,cid){const s=O.byK[sel],G=O.C[cid]||{},M={},c=cls(cid);if(s.a.cls!==cid)return M;
   S.days.forEach((_,d)=>{const sl=O.slotsC(cid,d);for(let p=0;p<sl.length;p++){const k=d+"-"+p,ks=G[k]||[];
     if(ks.includes(sel))continue;
     if(!ks.length)M[k]=dynBad(O,s,d,p,new Set())?"m-no":"m-ok";
     else if(ks.length===1)M[k]=swapInfo(O,s,O.byK[ks[0]])?"m-swap":"m-no";
     else M[k]="m-no"}});return M}
-function swapInfo(O,s,o){const po=S.place[o.k];if(!po||po.lock||o.k===s.k)return null;const ps=S.place[s.k];
+function swapInfo(O,s,o){const po=S.place[o.k];if(!po||po.lock||o.k===s.k||o.a.cls!==s.a.cls)return null;const ps=S.place[s.k];
   if(ps){if(ps.lock||o.len!==s.len)return null;
     if(!dynBad(O,s,po.d,po.p,new Set([o.k]))&&!dynBad(O,o,ps.d,ps.p,new Set([s.k])))return"swap";return null}
   return dynBad(O,s,po.d,po.p,new Set([o.k]))?null:"replace"}
 
 // Senarai subjek & nama penuh guru di bawah jadual kelas (kod guru dalam petak → nama)
 function classKey(cid){const c=cls(cid),by=new Map();
-  for(const a of S.assigns){const su=sub(a.subj);if(a.cls!==cid||!su||!tch(a.tch)||(follow()&&su.khas))continue;
+  for(const a of S.assigns){const su=sub(a.subj);if(!kls(a).includes(cid)||!su||!tch(a.tch)||(follow()&&su.khas))continue;
     if(!by.has(su.id))by.set(su.id,{su,t:[]});const L=by.get(su.id).t;for(const id of tids(a))if(!L.includes(id))L.push(id)}
   const rows=S.subjects.filter(s=>by.has(s.id)).map(s=>by.get(s.id)).map(({su,t})=>
     `<div class="kr" style="--c:${su.color}"><b>${esc(su.code)}</b><span>${esc(su.name)}</span><span>${t.map(id=>`<b>${esc(tch(id).code)}</b> – ${esc(tch(id).name)}`).join("<br>")}</span></div>`);
@@ -1049,11 +1069,11 @@ function classHTML(O,cid,inter){
         h+=ps&&sl[p-1].e===sl[p].s?`<td class="cell" style="--c:${ksub?.color||"var(--accent)"}" title="${esc(S.khas.label)} – ${esc(tnames(ps.a))}"><div class="s">${esc(S.khas.short)}</div><div class="t">${esc(tcodes(ps.a))}</div>${sh(d)?`<div class="t tm">${tm(sl[p].s,sl[p].e)}</div>`:""}</td>`
           :`<td class="blk" title="Tiada guru pada waktu sebelumnya">${esc(S.khas.short)} ?</td>`;continue}
       if(ks.length){const s=O.byK[ks[0]],pl=S.place[s.k];let span=1;
-        if(ks.length===1&&s.len===2&&pl.p===p&&p+1<sl.length&&sl[p].e===sl[p+1].s&&!(R&&ra===p+1)){const nx=G[d+"-"+(p+1)]||[];if(nx.length===1&&nx[0]===s.k)span=2}
+        if(ks.length===1&&s.len===2&&!(G[d+"-"+(p-1)]||[]).includes(s.k)&&p+1<sl.length&&sl[p].e===sl[p+1].s&&!(R&&ra===p+1)){const nx=G[d+"-"+(p+1)]||[];if(nx.length===1&&nx[0]===s.k)span=2}
         const clash=ks.length>1;
         h+=`<td ${span>1?'colspan="2"':""} class="cell ${clash?"clash":""} ${pl.lock?"lock":""} ${sel&&ks.includes(sel)?"sel":mk}" style="--c:${sub(s.a.subj).color}" data-sl="${k}" title="${esc(ks.map(x=>desc(O.byK[x])).join(" | "))}">`+
           (clash?ks.map(x=>`<div class="t"><b>${esc(sub(O.byK[x].a.subj).code)}</b> ${esc(tcodes(O.byK[x].a))}</div>`).join("")
-            :`<div class="s">${esc(sub(s.a.subj).code)}</div><div class="t">${esc(tcodes(s.a))}</div>`)+(sh(d)?`<div class="t tm">${tm(sl[p].s,sl[p+span-1].e)}</div>`:"")+`</td>`;
+            :`<div class="s">${esc(sub(s.a.subj).code)}</div><div class="t">${esc(tcodes(s.a))}</div>${kls(s.a).length>1?`<div class="t">${esc(kName(s.a))}</div>`:""}`)+(sh(d)?`<div class="t tm">${tm(sl[p].s,sl[p+span-1].e)}</div>`:"")+`</td>`;
         if(span>1)p++;continue}
       const b=blockedAt(d,sl[p].s,sl[p].e);
       if(b){h+=`<td class="blk ${mk}" data-sl="${k}">${esc(b)}</td>`;continue}
@@ -1081,8 +1101,8 @@ function unitRow(items,d,U,blkFn,sepFirst){let h="",cur=0;const{NU,UN,T0}=U;
 function teacherHTML(O,tid){const U=unitHead(),t=tch(tid);
   let h=`<table class="g u"><thead><tr><th class="dh">Hari</th>${U.h}</tr></thead><tbody>`;
   S.days.forEach((day,d)=>{const items=(O.TI[tid]?.[d]||[]).map(k=>{const s=O.byK[k],v=O.IV[k],su=sub(s.a.subj);
-      return{s:v.s,e:v.e,color:su.color,attrs:`data-jump="${k}"`,cls:S.place[k].lock?"lock":"",title:`${desc(s)} ${tm(v.s,v.e)}`,short:`${esc(su.code)} ${esc(cls(s.a.cls).name)}`,
-        html:`<div class="s">${esc(su.code)}${v.e>v.se?` + ${esc(S.khas.short)}`:""}</div><div class="t">${esc(cls(s.a.cls).name)}</div>${tids(s.a).length>1?`<div class="t">bersama ${esc(tids(s.a).filter(x=>x!==tid).map(x=>tch(x).code).join(", "))}</div>`:""}<div class="t">${tm(v.s,v.e)}</div>`}});
+      return{s:v.s,e:v.e,color:su.color,attrs:`data-jump="${k}"`,cls:S.place[k].lock?"lock":"",title:`${desc(s)} ${tm(v.s,v.e)}`,short:`${esc(su.code)} ${esc(kName(s.a))}`,
+        html:`<div class="s">${esc(su.code)}${v.e>v.se?` + ${esc(S.khas.short)}`:""}</div><div class="t">${esc(kName(s.a))}</div>${tids(s.a).length>1?`<div class="t">bersama ${esc(tids(s.a).filter(x=>x!==tid).map(x=>tch(x).code).join(", "))}</div>`:""}<div class="t">${tm(v.s,v.e)}</div>`}});
     {const o=daySlots({tpl:S.templates[0]?.id},d,1).open;if(o)items.push({s:o.s,e:o.e,rest:true,cls:"rest",title:`${o.label} ${tm(o.s,o.e)}`,html:esc(o.label.split(/\s+/).pop()),short:esc(o.label.split(/\s+/).pop())})}
     h+=`<tr><th class="dh">${esc(day.n)}${openTag(d)}</th>${unitRow(items,d,U,(dd,s,e)=>blockedAt(dd,s,e)||offAt(t,dd,s,e),false)}</tr>`});
   return h+"</tbody></table>"}
@@ -1090,7 +1110,7 @@ function masterHTML(O,only){if(!S.classes.length)return`<p class="muted">Belum a
   let h=`<table class="m${big?" big":""}"><thead><tr><th rowspan="2">Kelas</th>`+days.map(d=>`<th colspan="${U.NU}" class="dsep">${esc(S.days[d].n)}</th>`).join("")+`</tr><tr>${days.map(()=>U.h).join("")}</tr></thead><tbody>`;
   for(const c of S.classes){h+=`<tr><th class="cn" data-goc="${c.id}">${esc(c.name)}</th>`;
     days.forEach(d=>{const sl=O.slotsC(c.id,d),items=[];
-      for(const k of O.ss.filter(s=>s.a.cls===c.id&&O.IV[s.k]?.d===d).map(s=>s.k)){const s=O.byK[k],v=O.IV[k],su=sub(s.a.subj);
+      for(const k of O.ss.filter(s=>kls(s.a).includes(c.id)&&O.IV[s.k]?.d===d).map(s=>s.k)){const s=O.byK[k],v=O.IV[k],su=sub(s.a.subj);
         items.push({s:v.s,e:v.e,color:su.color,attrs:`data-goc="${c.id}"`,title:`${desc(s)} ${tm(v.s,v.e)}`,html:esc(su.code)+(big?`<small>${esc(tcodes(s.a))}</small>`:""),short:esc(su.code)})}
       if(sl.open)items.push({s:sl.open.s,e:sl.open.e,rest:true,cls:"rest",title:`${sl.open.label} ${tm(sl.open.s,sl.open.e)}`,html:esc(sl.open.label.charAt(0)),short:esc(sl.open.label.charAt(0))});
       if(sl.rehat&&sl.rehat.e>sl.rehat.s)items.push({s:sl.rehat.s,e:sl.rehat.e,rest:true,cls:"rest",title:`Rehat ${tm(sl.rehat.s,sl.rehat.e)}`,html:"R",short:"R"});
@@ -1115,6 +1135,7 @@ $("#tab-jadual").addEventListener("click",e=>{
   if(!sel){if(ks.length){sel=ks[0];renderBoard()}return}
   if(ks.includes(sel)){sel=null;renderBoard();return}
   const s=O.byK[sel];
+  if(s.a.cls!==view.id){toast(`Sesi gabungan – pindahkan dari jadual kelas ${cls(s.a.cls).name}`);sel=null;renderBoard();return}
   if(!ks.length){const why=dynBad(O,s,d,p,new Set());if(why){toast("Tidak boleh: "+why);return}
     S.place[sel]={d,p,lock:!!S.place[sel]?.lock};sel=null;save();renderAll();toast("Dipindahkan");return}
   if(ks.length===1){const o=O.byK[ks[0]],how=swapInfo(O,s,o);
@@ -1125,7 +1146,7 @@ $("#tab-jadual").addEventListener("click",e=>{
 
 /* ---------- cetak & CSV ---------- */
 function legendTable(mode,id){
-  if(mode==="kelas"){const rows=S.assigns.filter(a=>a.cls===id&&sub(a.subj)&&tch(a.tch)&&!(follow()&&sub(a.subj).khas));
+  if(mode==="kelas"){const rows=S.assigns.filter(a=>kls(a).includes(id)&&sub(a.subj)&&tch(a.tch)&&!(follow()&&sub(a.subj).khas));
     return`<p>Pola masa: ${esc(tplOf(cls(id)).name)}</p><table class="tt"><tr><th>Kod</th><th>Mata pelajaran</th><th>Guru</th><th>Waktu/minggu</th></tr>`+rows.map(a=>`<tr><td>${esc(sub(a.subj).code)}</td><td>${esc(sub(a.subj).name)}</td><td>${esc(tnames(a))}</td><td>${a.n}</td></tr>`).join("")+"</table>"}
   const n=sessions().filter(s=>hasT(s.a,id)).reduce((x,s)=>x+s.len,0);return`<p>Jumlah: <b>${n}</b> waktu seminggu</p>`}
 function gkLine(mode,id){if(mode==="kelas"){const t=gkOf(id);return`<p class="gkl"><b>Guru Kelas:</b> ${t?esc(t.name):"—"}</p>`}
@@ -1139,8 +1160,8 @@ $("#btnPrintCls").onclick=()=>S.classes.length&&printPages("kelas",S.classes.map
 $("#btnPrintTch").onclick=()=>S.teachers.length&&printPages("guru",S.teachers.map(t=>t.id));
 $("#btnCsv").onclick=()=>{const O=buildOcc(),q=v=>`"${String(v).replace(/"/g,'""')}"`;const rows=[];
   for(const s of O.ss){const v=O.IV[s.k];if(!v)continue;const pl=S.place[s.k],x=O.slotsC(s.a.cls,pl.d)[pl.p];
-    rows.push([cls(s.a.cls).name,S.days[pl.d].n,x.type==="k"?S.khas.short:x.wn+(s.len>1?"–"+(x.wn+s.len-1):""),tm(v.s,v.se),sub(s.a.subj).code,sub(s.a.subj).name,tnames(s.a),pl.d,v.s]);
-    if(v.e>v.se)rows.push([cls(s.a.cls).name,S.days[pl.d].n,S.khas.short,tm(v.se,v.e),S.khas.short,S.khas.label,tnames(s.a),pl.d,v.se])}
+    rows.push([kName(s.a),S.days[pl.d].n,x.type==="k"?S.khas.short:x.wn+(s.len>1?"–"+(x.wn+s.len-1):""),tm(v.s,v.se),sub(s.a.subj).code,sub(s.a.subj).name,tnames(s.a),pl.d,v.s]);
+    if(v.e>v.se)rows.push([kName(s.a),S.days[pl.d].n,S.khas.short,tm(v.se,v.e),S.khas.short,S.khas.label,tnames(s.a),pl.d,v.se])}
   const ci=new Map(S.classes.map((c,i)=>[c.name,i]));rows.sort((a,b)=>(ci.get(a[0])-ci.get(b[0]))||(a[7]-b[7])||(a[8]-b[8]));
   download("jadual-waktu.csv","﻿"+[["Kelas","Hari","Waktu","Masa","Kod","Mata pelajaran","Guru"],...rows.map(r=>r.slice(0,7))].map(r=>r.map(q).join(",")).join("\r\n"),"text/csv")};
 
@@ -1167,8 +1188,8 @@ function gCtx(ds){const d=dayOfDate(ds),R=RELd(ds),O=buildOcc(),ab=R.absent||{},
   return{d,R,O,ab,rows,val}}
 // guru boleh ganti? pulangkan "" jika lapang, atau sebab
 function gBusy(C,tid,r){const{d,O,ab,rows,val}=C;if(ab[tid]!=null)return"tidak hadir";
-  const s=r.v.s,e=r.v.e;for(const k of O.TI[tid]?.[d]||[]){const v=O.IV[k];if(v.s<e&&s<v.e)return"mengajar "+sub(O.byK[k].a.subj).code+" "+cls(O.byK[k].a.cls).name}
-  for(const o of rows)if(o.k!==r.k&&val(o)===tid&&o.v.s<e&&s<o.v.e)return"sudah ganti "+cls(o.s.a.cls).name;
+  const s=r.v.s,e=r.v.e;for(const k of O.TI[tid]?.[d]||[]){const v=O.IV[k];if(v.s<e&&s<v.e)return"mengajar "+sub(O.byK[k].a.subj).code+" "+kName(O.byK[k].a)}
+  for(const o of rows)if(o.k!==r.k&&val(o)===tid&&o.v.s<e&&s<o.v.e)return"sudah ganti "+kName(o.s.a);
   if(offAt(tch(tid),d,s,e))return"tidak tersedia";return""}
 function gScore(C,tid,r,ds){const{d,O,rows,val}=C;const L=(O.TI[tid]?.[d]||[]).map(k=>[O.IV[k].s,O.IV[k].e,O.byK[k].len]);
   for(const o of rows)if(val(o)===tid&&o.k!==r.k)L.push([o.v.s,o.v.e,o.s.len]);const today=L.reduce((a,x)=>a+x[2],0);L.push([r.v.s,r.v.e,r.s.len]);
@@ -1180,7 +1201,7 @@ function renderGanti(){_sl=null;const ds=gDate;$("#gDate").value=ds;const C=gCtx
   $("#gRows").innerHTML=!C.rows.length?`<p class="muted">${Object.keys(C.ab).length?"Guru tidak hadir tiada kelas pada hari ini.":"Tiada guru ditanda tidak hadir."}</p>`:
     `<table class="tt"><tr><th style="width:110px">Masa</th><th>Kelas</th><th>Subjek</th><th>Guru tidak hadir</th><th style="width:330px">Guru relief</th></tr>`+C.rows.map(r=>{const v=C.val(r);
       const cand=S.teachers.map(t=>({t,b:gBusy(C,t.id,r),...gScore(C,t.id,r,ds)}));const free=cand.filter(x=>!x.b).sort((a,b)=>a.sc-b.sc),busy=cand.filter(x=>x.b);
-      return`<tr><td>${tm(r.v.s,r.v.e)}${r.v.e>r.v.se?`<br><span class="muted">termasuk ${esc(S.khas.short)}</span>`:""}</td><td>${esc(cls(r.s.a.cls).name)}</td><td>${esc(sub(r.s.a.subj).code)}</td>
+      return`<tr><td>${tm(r.v.s,r.v.e)}${r.v.e>r.v.se?`<br><span class="muted">termasuk ${esc(S.khas.short)}</span>`:""}</td><td>${esc(kName(r.s.a))}</td><td>${esc(sub(r.s.a.subj).code)}</td>
       <td>${r.out.map(id=>esc(tch(id).name)).join("<br>")}${r.stay.length?`<br><span class="muted">${esc(r.stay.map(id=>tch(id).code).join(", "))} ada di kelas</span>`:""}</td>
       <td><select data-grow="${r.k}" style="${v?"":"border-color:var(--red)"}"><option value="">— pilih guru relief —</option><option value="-" ${v==="-"?"selected":""}>Tidak perlu ganti</option>
       <optgroup label="Lapang (disusun ikut paling kurang ganti)">${free.map(x=>`<option value="${x.t.id}" ${v===x.t.id?"selected":""}>${esc(x.t.name)} · ganti bulan ini ${x.mon} · hari ini ${x.today} waktu${x.bad?" · ⚠ "+x.run+" berturut":""}</option>`).join("")}</optgroup>
@@ -1204,7 +1225,7 @@ $("#gReset").onclick=()=>{const R=RELd(gDate,true);if(!Object.keys(R.rows).lengt
 $("#gPrint").onclick=()=>{const C=gCtx(gDate);if(!C.rows.length)return toast("Tiada kelas perlu diganti");
   $("#printArea").innerHTML=`<div class="pp"><div class="pph">${logoHead()}<div><h2>${esc(S.school)} – Jadual Relief</h2><p>${esc(longDate(gDate))}</p></div></div>
   <p><b>Guru tidak hadir:</b> ${Object.keys(C.ab).filter(tch).map(id=>esc(tch(id).name)+" ("+esc(C.ab[id])+")").join("; ")}</p>
-  <table class="tt"><tr><th>Masa</th><th>Kelas</th><th>Subjek</th><th>Guru tidak hadir</th><th>Guru relief</th><th>Tandatangan</th></tr>${C.rows.map(r=>{const v=C.val(r);return`<tr><td>${tm(r.v.s,r.v.e)}</td><td>${esc(cls(r.s.a.cls).name)}</td><td>${esc(sub(r.s.a.subj).code)}</td><td>${r.out.map(id=>esc(tch(id).name)).join(", ")}</td><td>${v==="-"?"Tidak perlu":v?esc(tch(v)?.name):""}</td><td style="width:120px"></td></tr>`}).join("")}</table></div>`;
+  <table class="tt"><tr><th>Masa</th><th>Kelas</th><th>Subjek</th><th>Guru tidak hadir</th><th>Guru relief</th><th>Tandatangan</th></tr>${C.rows.map(r=>{const v=C.val(r);return`<tr><td>${tm(r.v.s,r.v.e)}</td><td>${esc(kName(r.s.a))}</td><td>${esc(sub(r.s.a.subj).code)}</td><td>${r.out.map(id=>esc(tch(id).name)).join(", ")}</td><td>${v==="-"?"Tidak perlu":v?esc(tch(v)?.name):""}</td><td style="width:120px"></td></tr>`}).join("")}</table></div>`;
   setTimeout(()=>window.print(),50)};
 
 /* ---------- semakan ---------- */
@@ -1222,6 +1243,9 @@ function problems(){const O=buildOcc(),out=[],dm=demand();
   for(const s of O.ss){const pl=S.place[s.k];if(!pl)continue;const sb=staticBad(s,pl.d,pl.p);if(sb)out.push(["err",`${desc(s)} pada ${slotName(cls(s.a.cls),pl.d,pl.p)}: ${sb}`])}
   for(const t of S.teachers){const L=new Array(ND()).fill(0);for(const s of O.ss)if(O.IV[s.k]&&hasT(s.a,t.id))L[O.IV[s.k].d]+=s.len;
     L.forEach((n,d)=>{if(n>(+t.maxDay||99))out.push(["warn",`${t.name} mengajar ${n} waktu pada hari ${S.days[d].n} (had ${t.maxDay}).`])})}
+  for(const a of S.assigns){if(kls(a).length<2||!sub(a.subj)||!tch(a.tch))continue;const x=sessions().find(y=>y.a===a);
+    if(x&&!S.days.some((_,d)=>{const sl=daySlots(cls(a.cls),d);return sl.some((_,p)=>!staticBad(x,d,p,sl))}))out.push(["err",`${sub(a.subj).code} ${kName(a)}: tiada masa yang sama untuk digabung. Guna pola masa yang sama bagi kedua-dua kelas, atau semak hari dan waktu dibenarkan.`])}
+  for(const a of S.assigns){if(kls(a).length<2||!sub(a.subj))continue;for(const c of kls(a))if(S.assigns.some(o=>o!==a&&o.subj===a.subj&&kls(o).includes(c)))out.push(["warn",`${cls(c).name} ada dua baris ${sub(a.subj).code}, salah satunya digabung. Jika tidak disengajakan, padam baris yang berlebihan.`])}
   for(const su of S.subjects){const mx=+su.maxCls||0;if(!mx)continue;S.days.forEach((dy,d)=>{const set=new Set(O.ss.filter(s=>s.a.subj===su.id&&O.IV[s.k]?.d===d).map(s=>cls(s.a.cls).name));
     if(set.size>mx)out.push(["err",`${su.code} pada ${dy.n}: ${set.size} kelas (${[...set].join(", ")}) melebihi had ${mx} kelas sehari.`])})}
   const MR=MAXRUN();if(MR)for(const[id,byD]of Object.entries(O.TI))for(const[d,ks]of Object.entries(byD)){const n=longestRun(ks.map(k=>[O.IV[k].s,O.IV[k].e,O.byK[k].len]));
