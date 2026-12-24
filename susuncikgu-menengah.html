@@ -350,7 +350,7 @@ table.g td.akt .ph{background:#cfeefb;color:#1e1838;font-size:11px}
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/1_3E-vtGZ7eQ1RTUvi5ISfsrGgiG1sXvy" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>3.2</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>3.3</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -561,11 +561,11 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const uid=()=>Math.random().toString(36).slice(2,9);
 const byId=(arr,id)=>arr.find(x=>x.id===id);
 
-// Tetapan asal (umum): 1 waktu = 30 minit; rehat 10:00–10:20; Tingkatan 1 waktu 1 = 7:30–8:00 (Perhimpunan/PKR); Tingkatan 2–5 PdPC 7:30
+// Tetapan asal (umum): 1 waktu = 30 minit; rehat 10:00–10:20; Tingkatan 1 Perhimpunan 7:30–8:00 atau PKR 15 minit 7:45–8:00, PdPC 8:00; Tingkatan 2–5 PdPC 7:30
 const DEF_TPL=[{id:"m23",name:"Tingkatan 2–3",rehatAfter:5,rehatMin:20,khasMin:0,pDay:"10,11,10,11,7",sDay:"08:00,07:30,07:30,07:30,07:30",rDay:"4,5,5,5,5"},
   {id:"t1",name:"Tingkatan 1",rehatAfter:4,rehatMin:20,khasMin:0,pDay:"11,11,10,10,7",sDay:"08:00,08:00,08:00,08:00,08:00",rDay:"4,4,4,4,4"},
   {id:"ma",name:"Tingkatan 4–5",rehatAfter:5,rehatMin:20,khasMin:0,pDay:"10,11,10,11,7",sDay:"08:00,07:30,07:30,07:30,07:30",rDay:"4,5,5,5,5"}];
-const DEF_DAYS=[{n:"Ahad",p:11,ol:"Perhimpunan"},...["Isnin","Selasa","Rabu","Khamis"].map(n=>({n,p:11,ol:"PKR"}))];
+const DEF_DAYS=[{n:"Ahad",p:11,ol:"Perhimpunan"},...["Isnin","Selasa","Rabu","Khamis"].map(n=>({n,p:11,os:"07:45",ol:"PKR"}))];
 function blank(){return{v:2,school:"",start:"07:30",dur:30,
   days:JSON.parse(JSON.stringify(DEF_DAYS)),
   khas:{label:"Pembentukan Karakter",short:"PKR",follow:true},templates:JSON.parse(JSON.stringify(DEF_TPL)),
