@@ -350,7 +350,7 @@ table.g td.akt .ph{background:#cfeefb;color:#1e1838;font-size:11px}
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/1_3E-vtGZ7eQ1RTUvi5ISfsrGgiG1sXvy" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>2.9</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>3.0</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -561,10 +561,11 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const uid=()=>Math.random().toString(36).slice(2,9);
 const byId=(arr,id)=>arr.find(x=>x.id===id);
 
-const DEF_TPL=[{id:"m23",name:"Tingkatan 2–3",rehatAfter:6,rehatMin:20,khasMin:0,pDay:"13,13,13,13,9",sDay:"08:00,07:30,07:30,07:30,07:40",rDay:"5,6,6,6,5"},
-  {id:"t1",name:"Tingkatan 1",rehatAfter:5,rehatMin:20,khasMin:0,pDay:"13,13,13,13,8",sDay:"08:00,07:45,07:45,07:45,07:55",rDay:"5,5,5,5,4",aDay:";;;;Yasin 7:20–7:40 · PK 7:40–7:55"},
-  {id:"ma",name:"Tingkatan 4–5",rehatAfter:7,rehatMin:20,khasMin:0,pDay:"13,13,13,13,9",sDay:"08:00,07:30,07:30,07:30,07:40",rDay:"6,7,7,7,6"}];
-const DEF_DAYS=[{n:"Ahad",p:13,ol:"Perhimpunan"},{n:"Isnin",p:13,ol:"PK"},{n:"Selasa",p:13,ol:"PK"},{n:"Rabu",p:13,ol:"PK"},{n:"Khamis",p:9,os:"07:20",ol:"Yasin"}];
+// Tetapan asal (umum): rehat 10:00–10:20; Tingkatan 1 PKR 7:45–8:00 lalu PdPC 8:00; Tingkatan 2–5 PdPC 7:30
+const DEF_TPL=[{id:"m23",name:"Tingkatan 2–3",rehatAfter:5,rehatMin:20,khasMin:0,pDay:"10,11,10,11,7",sDay:"08:00,07:30,07:30,07:30,07:30",rDay:"4,5,5,5,5"},
+  {id:"t1",name:"Tingkatan 1",rehatAfter:4,rehatMin:20,khasMin:0,pDay:"11,11,10,10,7",sDay:"08:00,08:00,08:00,08:00,08:00",rDay:"4,4,4,4,4"},
+  {id:"ma",name:"Tingkatan 4–5",rehatAfter:5,rehatMin:20,khasMin:0,pDay:"10,11,10,11,7",sDay:"08:00,07:30,07:30,07:30,07:30",rDay:"4,5,5,5,5"}];
+const DEF_DAYS=[{n:"Ahad",p:11,ol:"Perhimpunan"},...["Isnin","Selasa","Rabu","Khamis"].map(n=>({n,p:11,os:"07:45",ol:"PKR"}))];
 function blank(){return{v:2,school:"",start:"07:30",dur:30,
   days:JSON.parse(JSON.stringify(DEF_DAYS)),
   khas:{label:"Pembentukan Karakter",short:"PKR",follow:true},templates:JSON.parse(JSON.stringify(DEF_TPL)),
@@ -1082,12 +1083,15 @@ function classKey(cid){const c=cls(cid),by=new Map();
 function classHTML(O,cid,inter){
   const c=cls(cid),L=layoutOf(c),R=L.rehat,V=S.days.some((_,d)=>{const x=daySlots(c,d);return x[0]?.s!==L[0]?.s||x.rehat?.at!==R?.at||x.rehat?.s!==R?.s}),sh=d=>V||tplShift(tplOf(c),d),G=O.C[cid]||{},M=inter&&sel?targetMarks(O,cid):{};
   const masaKey=d=>{const x=O.slotsC(cid,d),p=pkrOf(c,d);return x.map(y=>y.s+"-"+y.e).join()+"|"+(x.rehat?x.rehat.at+":"+x.rehat.s+"-"+x.rehat.e:"")+"|"+(p?p.s+"-"+p.e:"")};
-  const KS=S.days.map((_,d)=>masaKey(d)),kira=k=>KS.filter(x=>x===k).length,lazim=KS.reduce((b,k,d)=>kira(k)>kira(KS[b])?d:b,0);
+  const KS=S.days.map((_,d)=>masaKey(d)),kira=k=>KS.filter(x=>x===k).length,SL=S.days.map((_,d)=>O.slotsC(cid,d)),lain2=(a,b)=>{const x=SL[a],y=SL[b],n=Math.min(x.length,y.length);for(let i=0;i<n;i++)if(x[i].s!==y[i].s||x[i].e!==y[i].e)return true;
+    const p=pkrOf(c,a),q=pkrOf(c,b);return!!(x.rehat&&y.rehat&&(x.rehat.s!==y.rehat.s||x.rehat.at!==y.rehat.at))||!!(p&&q&&p.s!==q.s)},
+    mirip=d=>SL.filter((_,e)=>!lain2(d,e)).length,lazim=SL.reduce((b,x,d)=>mirip(d)>mirip(b)||(mirip(d)===mirip(b)&&x.length>SL[b].length)?d:b,0);
   const HL=V?O.slotsC(cid,lazim):L,HR=V?HL.rehat:R,HP=pkrOf(c,lazim);
+  const N1=S.days.every((_,d)=>O.slotsC(cid,d).open)?1:0,nom=x=>x.type==="w"?x.wn+N1:slotLabel(x);
   const rehTh=HR?`<th class="rh">REHAT<small>${tm(HR.s,HR.e)}</small></th>`:"";
   let h=`<table class="g"><thead><tr><th class="dh">Hari</th>`;
-  if(S.days.some((_,d)=>O.slotsC(cid,d).open))h+=`<th class="rh akth">PAGI${V&&HP?`<small>${tm(HP.s,HP.e)}</small>`:""}</th>`;
-  if(V)L.forEach((y,p)=>{const x=HL[p];if(HR&&HR.at===p)h+=rehTh;h+=`<th>${x?slotLabel(x)+`<small>${tm(x.s,x.e)}</small>`:p+1}</th>`});else L.forEach((x,p)=>{if(R&&R.at===p)h+=rehTh;h+=`<th ${x.type==="k"?'class="kh" title="'+esc(S.khas.label)+'"':""}>${slotLabel(x)}<small>${tm(x.s,x.e)}</small></th>`});
+  if(S.days.some((_,d)=>O.slotsC(cid,d).open))h+=`<th class="rh akth">${N1?1:"PAGI"}${V&&HP?`<small>${tm(HP.s,HP.e)}</small>`:""}</th>`;
+  if(V)L.forEach((y,p)=>{const x=HL[p];if(HR&&HR.at===p)h+=rehTh;h+=`<th>${x?nom(x)+`<small>${tm(x.s,x.e)}</small>`:p+1+N1}</th>`});else L.forEach((x,p)=>{if(R&&R.at===p)h+=rehTh;h+=`<th ${x.type==="k"?'class="kh" title="'+esc(S.khas.label)+'"':""}>${nom(x)}<small>${tm(x.s,x.e)}</small></th>`});
   if(V?HR&&HR.at===L.length:R&&R.at===L.length)h+=rehTh;
   const Z=L.tutup,zKey=d=>{const z=O.slotsC(cid,d).tutup;return z?tm(z.s,z.e):""};
   if(Z)h+=`<th class="rh zh">${esc(Z.label.toUpperCase())}<small>${tm(Z.s,Z.e)}</small></th>`;h+="</tr></thead><tbody>";
@@ -1104,7 +1108,7 @@ function classHTML(O,cid,inter){
   // baris masa hanya jika masa petak berbeza; hari yang cuma kurang/lebih waktu tidak perlu
   const BR=[];{let ref=V?{s:[],r:""}:{s:L.map(y=>y.s+"-"+y.e),r:R?R.s+"-"+R.e:""};S.days.forEach((_,d)=>{const x=O.slotsC(cid,d),k=x.map(y=>y.s+"-"+y.e),r=x.rehat?x.rehat.s+"-"+x.rehat.e:"";
     BR[d]=k.some((v,i)=>v!==ref.s[i])||!!(r&&r!==ref.r);if(BR[d])ref={s:k.concat(ref.s.slice(k.length)),r:r||ref.r}})}
-  const tr=d=>V?KS[d]!==KS[lazim]:BR[d];
+  const tr=d=>V?lain2(d,lazim):BR[d];
   const timeRow=d=>{const x=O.slotsC(cid,d),at=V?x.rehat?.at:R?.at,rc=x.rehat?`<th class="rh"><small>${tm(x.rehat.s,x.rehat.e)}</small></th>`:(R?"<th></th>":"");let h=V?`<tr class="trow jalur"><th class="dh" rowspan="2">${esc(S.days[d].n)}</th>`:`<tr class="trow"><th class="dh"><small>Masa</small></th>`;
     if(hasA){const p=pkrOf(c,d),w=lain(d).map(a=>a.w);if(p)w.push(tm(p.s,p.e));h+=`<th class="rh">${w.map(t=>`<small>${t}</small>`).join("")}</th>`}
     for(let p=0;p<L.length;p++){if(R&&at===p)h+=rc;h+=x[p]?`<th><small>${tm(x[p].s,x[p].e)}</small></th>`:"<th></th>"}
@@ -1327,12 +1331,12 @@ function renderCheck(){const pr=problems();
 
 /* ---------- contoh data ---------- */
 function demo(){const s=blank();s.maxRun=4;
-  const subs=[["BM","Bahasa Melayu"],["BI","Bahasa Inggeris"],["MT","Matematik"],["SC","Sains"],["SEJ","Sejarah"],["GEO","Geografi"],["PJPK","Pendidikan Jasmani & Kesihatan"],["RBT","Reka Bentuk dan Teknologi"],["PSV","Pendidikan Seni Visual"],["BA","Lughatul Arabiah"],["USL","Usuluddin"],["SYA","Syariah"],["PN","Perniagaan"],["LAM","Lughatul Arabiah Muasirah"]];
+  const subs=[["BM","Bahasa Melayu"],["BI","Bahasa Inggeris"],["MT","Matematik"],["SC","Sains"],["SEJ","Sejarah"],["GEO","Geografi"],["PI","Pendidikan Islam / Moral"],["PJPK","Pendidikan Jasmani & Kesihatan"],["PSV","Pendidikan Seni Visual / Muzik"],["TND","Teknologi dan Digital"],["BCT","Bahasa Cina / Tamil"],["RBT","Reka Bentuk dan Teknologi / ASK"]];
   s.subjects=subs.map((x,i)=>({id:"s"+x[0],code:x[0],name:x[1],color:PAL[i%PAL.length]}));
-  s.classes=[1,2,3,4,5].map(n=>({id:"c"+n,name:n+" Bestari",maxP:0,tpl:n===1?"t1":n<=3?"m23":"ma"}));
-  // waktu seminggu bagi Ting. 1 hingga 5 (Perhimpunan diisi sebagai aktiviti hari pertama)
-  const W={BM:[7,7,7,6,6],BI:[5,5,5,6,6],MT:[5,5,5,6,6],SC:[5,5,5,6,6],SEJ:[3,3,3,5,5],GEO:[2,2,2,0,0],PJPK:[3,3,3,2,2],RBT:[3,3,3,0,0],PSV:[2,2,2,0,0],BA:[14,15,12,0,0],USL:[6,6,7,8,8],SYA:[5,5,7,8,8],PN:[0,0,0,6,6],LAM:[0,0,0,8,8]};
-  const dbl=new Set(["SC","RBT","PSV","BA","USL","SYA","PN","LAM"]);let k=0;s.teachers=[];
+  s.classes=[["1 Bestari","t1"],["1 Cemerlang","t1"],["2 Bestari","m23"],["3 Bestari","m23"]].map((x,i)=>({id:"c"+(i+1),name:x[0],maxP:0,tpl:x[1]}));
+  // waktu seminggu [1 Bestari, 1 Cemerlang, 2 Bestari, 3 Bestari]; Perhimpunan & PKR pagi sudah ada dalam jadual
+  const W={BM:[7,7,7,7],BI:[5,5,6,6],MT:[6,6,6,6],SC:[6,6,6,6],SEJ:[3,3,4,4],GEO:[2,2,3,3],PI:[6,6,7,7],PJPK:[4,4,4,4],PSV:[2,2,2,2],TND:[4,4,0,0],BCT:[4,4,0,0],RBT:[0,0,4,4]};
+  const dbl=new Set(["SC","RBT","PSV","TND"]);let k=0;s.teachers=[];
   for(const[j,w]of Object.entries(W)){let t=null,load=0;
     w.forEach((n,i)=>{if(!n)return;if(!t||load+n>24){k++;t={id:"t"+k,name:"Cikgu "+j+" "+k,code:"G"+String(k).padStart(2,"0"),maxDay:8,off:[]};s.teachers.push(t);load=0}load+=n;
       s.assigns.push({id:"a"+i+j,cls:"c"+(i+1),subj:"s"+j,tch:t.id,n,nd:dbl.has(j)?Math.floor(n/2):0})})}
