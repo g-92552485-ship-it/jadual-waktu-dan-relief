@@ -257,25 +257,20 @@ table.g tr.jalur th.dh{font-size:inherit;background:var(--surface);font-weight:8
 table.g tr.jalur th.dh small{font-size:10px;color:var(--ok)}
 table.g tr.jalur>th,table.g tr.hari>*{border-top:3px solid var(--ink,#1e1838)}
 table.g td.akt .ph{background:#cfeefb;color:#1e1838;font-size:11px}
-table.g.hel tr.msa th{background:#d9d9d9;color:#111;height:auto;padding:4px 2px;font-size:12px;font-weight:700}
-table.g.hel .jml{background:#fff200;color:#111;font-weight:800;text-align:center;font-size:12px}
-table.g.hel tr.msa th.jml{width:66px}
-table.g.hel td.rh-r{background:#f20d0d;color:#fff;font-weight:800;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-table.g.hel td.balik{text-align:center;font-size:10px;font-weight:700;color:var(--muted)}
+table.g.hel th,table.g.hel td{border:1px solid #c9c6da;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.g.hel tr>*{height:50px;vertical-align:middle}
+table.g.hel tr.msa>*{height:24px;background:#eceaf4;color:#1e1838;padding:3px 2px;font-size:11.5px;font-weight:700}
+table.g.hel th.dh{background:#fff;font-size:12.5px}
+table.g.hel td.cell{border-left:1px solid #c9c6da;box-shadow:none;background:color-mix(in srgb,var(--c) 10%,#fff);text-align:center;padding:3px 2px}
+table.g.hel td.cell::before,table.g.hel td.cell::after{display:none}
+table.g.hel .jml{background:#fff6b8;color:#1e1838;font-weight:800;text-align:center;font-size:12px;width:66px}
+table.g.hel tr.msa th.jml{font-size:10.5px}
+table.g.hel td.rh-r{background:#d9363e;color:#fff;font-weight:800;text-align:center;font-size:13px}
+table.g.hel td.balik{text-align:center;font-size:10.5px;letter-spacing:2px;color:#8a87a0;background:#f7f6fb}
 table.g.hel td.akt{padding:0;height:1px}
-table.g.hel td.akt .ph{font-size:9.5px;letter-spacing:-.2px;padding-left:1px;padding-right:1px}
-table.g.hel td[data-n]{position:relative}
-table.g.hel td[data-n]::before{content:attr(data-n);position:absolute;top:1px;right:3px;font-size:9px;font-weight:600;opacity:.55;z-index:1}
-table.g.hel tr.msa th,table.g.hel tr.msa .jml,table.g.hel .jml{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-table.g.hel tr.msa th{background:#d9d9d9;color:#111;height:auto;padding:4px 2px;font-size:12px;font-weight:700}
-table.g.hel .jml{background:#fff200;color:#111;font-weight:800;text-align:center;font-size:12px}
-table.g.hel tr.msa th.jml{width:66px}
-table.g.hel td.rh-r{background:#f20d0d;color:#fff;font-weight:800;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-table.g.hel td.balik{text-align:center;font-size:10px;font-weight:700;color:var(--muted)}
-table.g.hel td.akt{padding:0;height:1px}
-table.g.hel td[data-n]{position:relative}
-table.g.hel td[data-n]::before{content:attr(data-n);position:absolute;top:1px;right:3px;font-size:9px;font-weight:600;opacity:.55;z-index:1}
-table.g.hel tr.msa th,table.g.hel tr.msa .jml,table.g.hel .jml{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.g.hel td.akt .ph{font-size:9.5px;letter-spacing:-.2px;padding-left:1px;padding-right:1px;background:#d8f0fb}
+table.g.hel td.akt .pk{background:#ffb3ee}
+table.g.hel tr:last-child>*{height:30px}
 .upd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:24px;font-size:14px}
 .upd a{text-decoration:none}
 .hsmall .hcard{border-radius:20px;padding:16px 18px;gap:14px;box-shadow:6px 6px 0 var(--ink)}
@@ -369,7 +364,7 @@ table.g.hel tr.msa th,table.g.hel tr.msa .jml,table.g.hel .jml{-webkit-print-col
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/1_3E-vtGZ7eQ1RTUvi5ISfsrGgiG1sXvy" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>3.7</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>3.8</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -1204,7 +1199,7 @@ function classHel(O,cid,inter){
       const b=blockedAt(d,x.s,x.e);
       if(b){h+=`<td class="blk ${mk}" data-n="${n}" data-sl="${k}">${esc(b)}</td>`;continue}
       h+=`<td class="empty ${mk}" data-n="${n}" data-sl="${k}"></td>`}
-    for(let i=it.length;i<N;i++)h+=`<td class="balik">BALIK</td>`;
+    if(N>it.length)h+=`<td class="balik" colspan="${N-it.length}">BALIK</td>`;
     h+=`<td class="jml">${blok}</td></tr>`});
   h+=`<tr><th class="dh" colspan="${N+1}" style="text-align:right">JUMLAH BLOK</th><td class="jml">${HARI.reduce((a,x)=>a+x.blok,0)}</td></tr>`;
   return h+"</tbody></table>"}
