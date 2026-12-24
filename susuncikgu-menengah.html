@@ -261,6 +261,10 @@ table.g.hel th,table.g.hel td{border:1px solid #c9c6da;-webkit-print-color-adjus
 table.g.hel tr>*{height:50px;vertical-align:middle}
 table.g.hel tr.msa>*{height:24px;background:#eceaf4;color:#1e1838;padding:3px 2px;font-size:11.5px;font-weight:700}
 table.g.hel th.dh{background:#fff;font-size:12.5px}
+table.g.hel tr.nom>*{height:40px;background:#eceaf4;color:#1e1838;padding:3px 2px;font-size:11px}
+table.g.hel tr.nom b{display:block;font-size:13px}
+table.g.hel tr.nom small{display:block;font-size:10px;margin:0}
+table.g.hel tr.nom th.jml{background:#fff6b8}
 table.g.hel td.cell{border-left:1px solid #c9c6da;box-shadow:none;background:color-mix(in srgb,var(--c) 10%,#fff);text-align:center;padding:3px 2px}
 table.g.hel td.cell::before,table.g.hel td.cell::after{display:none}
 table.g.hel .jml{background:#fff6b8;color:#1e1838;font-weight:800;text-align:center;font-size:12px;width:66px}
@@ -364,7 +368,7 @@ table.g.hel tr:last-child>*{height:30px}
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/1_3E-vtGZ7eQ1RTUvi5ISfsrGgiG1sXvy" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>3.8</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>3.9</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -1178,7 +1182,7 @@ function classHel(O,cid,inter){
   let h=`<table class="g hel"><tbody>`,ref=null;
   S.days.forEach((day,d)=>{const{sl,it,blok}=HARI[d],t=masa(d);
     // baris MASA baharu hanya bila masa hari ini berbeza daripada baris MASA di atasnya
-    if(!ref||it.some((x,i)=>x.s!==ref[i])){h+=masaRow(t);ref=t}
+    if(!ref){let n=0;h+=`<tr class="nom"><th class="dh">Hari</th>${t.map((x,i)=>{const y=it[i];return`<th>${y&&y.k==="rehat"?"REHAT":y&&y.k!=="tutup"?"<b>"+(++n)+"</b>":""}<small>${jam(x)}</small></th>`}).join("")}<th class="jml">JUMLAH</th></tr>`;ref=t}else if(it.some((x,i)=>x.s!==ref[i])){h+=masaRow(t);ref=t}
     h+=`<tr><th class="dh">${esc(day.n)}</th>`;let n=0;
     for(let i=0;i<it.length;i++){const x=it[i];
       if(x.k==="rehat"){h+=`<td class="rh-r" title="Rehat ${tm(x.s,x.e)}">R</td>`;continue}
