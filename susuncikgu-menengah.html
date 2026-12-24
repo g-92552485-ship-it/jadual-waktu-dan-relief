@@ -244,6 +244,8 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
 .hcard p b{color:var(--ink)}
 .hcard p .warn{color:var(--red);font-weight:700}
 .saveadd{display:inline-flex;gap:8px;flex-wrap:wrap}
+table.g th.rh.akth{width:104px}
+table.g td.rest.akt{font-size:11.5px;line-height:1.35;letter-spacing:0;overflow-wrap:anywhere}
 .upd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:24px;font-size:14px}
 .upd a{text-decoration:none}
 .hsmall .hcard{border-radius:20px;padding:16px 18px;gap:14px;box-shadow:6px 6px 0 var(--ink)}
@@ -337,7 +339,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/1_3E-vtGZ7eQ1RTUvi5ISfsrGgiG1sXvy" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>1.7</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>1.8</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -1062,25 +1064,30 @@ function classHTML(O,cid,inter){
   const c=cls(cid),L=layoutOf(c),R=L.rehat,V=S.days.some((_,d)=>{const x=daySlots(c,d);return x[0]?.s!==L[0]?.s||x.rehat?.at!==R?.at||x.rehat?.s!==R?.s}),sh=d=>V||tplShift(tplOf(c),d),G=O.C[cid]||{},M=inter&&sel?targetMarks(O,cid):{};
   const rehTh=R?`<th class="rh">REHAT<small>${tm(R.s,R.e)}</small></th>`:"";
   let h=`<table class="g"><thead><tr><th class="dh">Hari</th>`;
+  if(S.days.some((_,d)=>O.slotsC(cid,d).open))h+=`<th class="rh akth">AKTIVITI<br>PAGI</th>`;
   if(V)h+=`<th colspan="${L.length+(R?1:0)}">Waktu <small>masa tertera pada baris Masa</small></th>`;else L.forEach((x,p)=>{if(R&&R.at===p)h+=rehTh;h+=`<th ${x.type==="k"?'class="kh" title="'+esc(S.khas.label)+'"':""}>${slotLabel(x)}<small>${tm(x.s,x.e)}</small></th>`});
   if(!V&&R&&R.at===L.length)h+=rehTh;
   const Z=L.tutup,zKey=d=>{const z=O.slotsC(cid,d).tutup;return z?tm(z.s,z.e):""};
   if(Z)h+=`<th class="rh zh">${esc(Z.label.toUpperCase())}<small>${tm(Z.s,Z.e)}</small></th>`;h+="</tr></thead><tbody>";
   const zTd=d=>{const k=zKey(d);if(d&&zKey(d-1)===k&&!tr(d))return"";let n=1;while(d+n<ND()&&zKey(d+n)===k&&!tr(d+n))n++;
     return k?`<td class="rest zh" rowspan="${n}">${esc(Z.label.toUpperCase())}${k!==tm(Z.s,Z.e)?`<div class="tm">${k}</div>`:""}</td>`:`<td class="na" rowspan="${n}"></td>`};
+  // Aktiviti pagi (perhimpunan, Yasin, Pembentukan Karakter) ada lajur sendiri dalam jadual
+  const opens=S.days.map((_,d)=>O.slotsC(cid,d).open),hasA=opens.some(Boolean);
+  const aktCell=d=>{const o=opens[d];if(!o)return`<td class="na"></td>`;return`<td class="rest akt">${String(o.label).split("·").map(t=>t.replace(/\s*\d{1,2}[:.]\d{2}\s*[–-]\s*\d{1,2}[:.]\d{2}/,"").trim()).filter(Boolean).map(t=>`<div>${esc(/^PK$/i.test(t)?"Pembentukan Karakter":t)}</div>`).join("")}</td>`};
   // Masa tidak ditulis dalam petak: baris masa diletak di atas hari yang waktunya berbeza
-  const tKey=d=>{const x=O.slotsC(cid,d);return x.map(y=>y.s+"-"+y.e).join()+"|"+(x.rehat?x.rehat.s+"-"+x.rehat.e:"")};
-  const hKey=L.map(y=>y.s+"-"+y.e).join()+"|"+(R?R.s+"-"+R.e:"");
+  const tKey=d=>{const x=O.slotsC(cid,d);return (x.open?x.open.s+"-"+x.open.e:"")+"|"+x.map(y=>y.s+"-"+y.e).join()+"|"+(x.rehat?x.rehat.s+"-"+x.rehat.e:"")};
+  const hKey="|"+L.map(y=>y.s+"-"+y.e).join()+"|"+(R?R.s+"-"+R.e:"");
   const tr=d=>tKey(d)!==(d?tKey(d-1):(V?"":hKey));
   const timeRow=d=>{const x=O.slotsC(cid,d),at=V?x.rehat?.at:R?.at,rc=x.rehat?`<th class="rh"><small>${tm(x.rehat.s,x.rehat.e)}</small></th>`:(R?"<th></th>":"");let h=`<tr class="trow"><th class="dh"><small>Masa</small></th>`;
+    if(hasA)h+=opens[d]?`<th class="rh"><small>${tm(opens[d].s,opens[d].e)}</small></th>`:"<th></th>";
     for(let p=0;p<L.length;p++){if(R&&at===p)h+=rc;h+=x[p]?`<th><small>${tm(x[p].s,x[p].e)}</small></th>`:"<th></th>"}
     if(R&&at===L.length)h+=rc;if(Z)h+=`<th class="rh zh"><small>${zKey(d)}</small></th>`;return h+"</tr>"};
   // Hari yang dianjak dapat petak rehat sendiri dengan masa sebenar
   const rehKey=d=>{const x=sh(d)&&O.slotsC(cid,d).rehat;return x?tm(x.s,x.e):""};
   const rehTd=d=>{const k=rehKey(d);if(d&&rehKey(d-1)===k&&!tr(d))return"";let n=1;while(d+n<ND()&&rehKey(d+n)===k&&!tr(d+n))n++;
     return`<td class="rest" rowspan="${n}">REHAT${k?`<div class="tm">${k}</div>`:""}</td>`};
-  S.days.forEach((day,d)=>{if(tr(d))h+=timeRow(d);h+=`<tr><th class="dh">${esc(day.n)}${V?"":openTag(d,sh(d))}</th>`;const sl=O.slotsC(cid,d),ra=V?sl.rehat?.at:R?.at,reh=()=>V?`<td class="rest">REHAT<div class="tm">${tm(sl.rehat.s,sl.rehat.e)}</div></td>`:rehTd(d);
-    if(V&&sl.open)h=h.replace(/<\/th>$/,`<small class="pre">${esc(sl.open.label)}${sl.open.raw?"":"<br>"+tm(sl.open.s,sl.open.e)}</small></th>`);
+  S.days.forEach((day,d)=>{if(tr(d))h+=timeRow(d);h+=`<tr><th class="dh">${esc(day.n)}</th>`;const sl=O.slotsC(cid,d),ra=V?sl.rehat?.at:R?.at,reh=()=>V?`<td class="rest">REHAT<div class="tm">${tm(sl.rehat.s,sl.rehat.e)}</div></td>`:rehTd(d);
+    if(hasA)h+=aktCell(d);
     for(let p=0;p<L.length;p++){
       if(R&&ra===p)h+=reh();
       const k=d+"-"+p,ks=G[k]||[],mk=M[k]||"";
