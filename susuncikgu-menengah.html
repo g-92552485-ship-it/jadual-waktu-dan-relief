@@ -368,7 +368,7 @@ table.g.hel tr:last-child>*{height:30px}
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/1_3E-vtGZ7eQ1RTUvi5ISfsrGgiG1sXvy" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>4.0</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>4.1</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -1175,14 +1175,14 @@ function classHel(O,cid,inter){
     return{sl,it,blok:it.filter(x=>x.k==="pagi"||x.k==="w").length}});
   const N=Math.max(1,...HARI.map(h=>h.it.length))+1; // +1: lajur BALIK
   const masa=d=>{const it=HARI[d].it,t=it.map(x=>x.s);let e=it.length?it[it.length-1].e:toMin(S.start);while(t.length<N){t.push(e);e+=dur}return t};
-  const masaRow=t=>`<tr class="msa"><th class="dh">MASA</th>${t.map(x=>`<th>${jam(x)}</th>`).join("")}<th class="jml">JUMLAH</th></tr>`;
+  const masaRow=(t,it)=>`<tr class="msa"><th class="dh">MASA</th>${t.map((x,i)=>`<th>${tm(x,it[i]?it[i].e:x+dur)}</th>`).join("")}<th class="jml">JUMLAH</th></tr>`;
   const lain=d=>{const o=O.slotsC(cid,d).open;return String(o.label).split("·").filter(t=>t.trim()&&!PKR_RE.test(t.replace(PKR_TIME,"").trim())).map(t=>`<div class="ph">${esc(t.replace(PKR_TIME,"").trim())}</div>`).join("")};
   const pagiCell=d=>{let x=lain(d);if(pkrOf(c,d)){const ps=pkrSes(O,c,d),kod=ps?tcodes(ps.a):"?",nama=ps?tnames(ps.a):"";x+=`<div class="pk" title="Pembentukan Karakter${nama?" – "+esc(nama):""}"><b>PKR</b><br>${esc(kod)}</div>`}
     return`<td class="akt" data-n="1">${x}</td>`};
   let h=`<table class="g hel"><tbody>`,ref=null;
   S.days.forEach((day,d)=>{const{sl,it,blok}=HARI[d],t=masa(d);
     // baris MASA baharu hanya bila masa hari ini berbeza daripada baris MASA di atasnya
-    if(!ref){let n=0;h+=`<tr class="nom"><th class="dh">Hari</th>${t.map((x,i)=>{const y=it[i];return`<th>${y&&y.k==="rehat"?"REHAT":!y||y.k!=="tutup"?"<b>"+(++n)+"</b>":""}<small>${jam(x)}</small></th>`}).join("")}<th class="jml">JUMLAH</th></tr>`;ref=t}else if(it.some((x,i)=>x.s!==ref[i])){h+=masaRow(t);ref=t}
+    if(!ref){let n=0;h+=`<tr class="nom"><th class="dh">Hari</th>${t.map((x,i)=>{const y=it[i];return`<th>${y&&y.k==="rehat"?"REHAT":!y||y.k!=="tutup"?"<b>"+(++n)+"</b>":""}<small>${tm(x,y?y.e:x+dur)}</small></th>`}).join("")}<th class="jml">JUMLAH</th></tr>`;ref=t}else if(it.some((x,i)=>x.s!==ref[i])){h+=masaRow(t,it);ref=t}
     h+=`<tr><th class="dh">${esc(day.n)}</th>`;let n=0;
     for(let i=0;i<it.length;i++){const x=it[i];
       if(x.k==="rehat"){h+=`<td class="rh-r" title="Rehat ${tm(x.s,x.e)}">R</td>`;continue}
