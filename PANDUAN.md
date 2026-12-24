@@ -51,3 +51,7 @@ Jumlah waktu dalam data contoh hanyalah contoh, bukan peruntukan rasmi KPM.
 ## Waktu rehat untuk subjek
 
 Di **Guru, Kelas & Beban → Mata pelajaran**, pilih **Utamakan sebelum rehat**, **Wajib sebelum rehat** atau **Wajib selepas rehat** (contohnya Tasmik).
+
+## Sesi 3 waktu
+
+Di **Beban tugas**, isi lajur **Sesi 3 waktu** untuk subjek yang perlu 3 waktu berturut-turut. Ia tidak boleh merentasi rehat.

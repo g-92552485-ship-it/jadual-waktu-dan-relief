@@ -337,7 +337,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/1_3E-vtGZ7eQ1RTUvi5ISfsrGgiG1sXvy" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>1.5</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>1.6</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -441,7 +441,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
           <span class="saveadd"><button class="btn sm smpn" type="button">💾 Simpan</button> <button class="btn sm pri" data-add="assigns">+ Baris</button></span>
         </div>
       </div>
-      <p class="muted" style="margin:0"><b>Sesi berkembar</b> = bilangan sesi 2 waktu berturut-turut. Contoh: BM 11 waktu dengan 4 sesi berkembar = 4 × 2 waktu + 3 × 1 waktu.</p>
+      <p class="muted" style="margin:0"><b>Sesi berkembar</b> = bilangan sesi 2 waktu berturut-turut. Contoh: BM 11 waktu dengan 4 sesi berkembar = 4 × 2 waktu + 3 × 1 waktu. <b>Sesi 3 waktu</b> = bilangan sesi 3 waktu berturut-turut (dikira dahulu).</p>
       <div class="scroll"><table class="tt" id="tblAssigns"></table></div>
       <details>
         <summary style="cursor:pointer;font-weight:600">Tampal dari Excel / Google Sheets</summary>
@@ -629,6 +629,8 @@ function mateP(sl,p,len,sl2){const q=sl2.findIndex(x=>x.s===sl[p].s&&x.e===sl[p]
   for(let i=1;i<len;i++){const x=sl2[q+i],y=sl[p+i];if(!x||!y||x.s!==y.s||x.e!==y.e||x.type!==y.type||sl2[q+i-1].e!==x.s)return-1}return q}
 /* ---------- sesi ---------- */
 function sessions(){const out=[];for(const a of S.assigns){if(!cls(a.cls)||!sub(a.subj)||!tch(a.tch))continue;if(follow()&&sub(a.subj).khas)continue;let n=+a.n||0,i=0;
+  let nt=sub(a.subj).khas?0:Math.min(Math.floor(n/3),Math.max(0,+a.nt||0));
+  while(nt-->0){out.push({k:a.id+"#"+i++,a,len:3});n-=3}
   let nd=sub(a.subj).khas?0:Math.min(Math.floor(n/2),Math.max(0,a.nd!=null?+a.nd||0:(a.dbl?Math.floor(n/2):0)));
   while(nd-->0){out.push({k:a.id+"#"+i++,a,len:2});n-=2}
   while(n-->0)out.push({k:a.id+"#"+i++,a,len:1})}return out}
@@ -960,7 +962,7 @@ function renderData(){const dm=demand(),MP=maxDayP();
   flt.innerHTML=`<option value="">Semua kelas</option>`+S.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");flt.value=byId(S.classes,fv)?fv:"";
   const opt=(arr,v,lab)=>`<option value="">—</option>`+arr.map(x=>`<option value="${x.id}" ${x.id===v?"selected":""}>${esc(lab(x))}</option>`).join("");
   const rows=S.assigns.filter(a=>!flt.value||kls(a).includes(flt.value));
-  $("#tblAssigns").innerHTML=`<tr><th>Kelas</th><th title="Pilih jika dua kelas belajar bersama untuk subjek ini">Gabung dengan kelas</th><th>Subjek</th><th>Guru</th><th>Guru kedua (kumpulan serentak)</th><th title="Cth. kelas digabung dengan 2 guru Pendidikan Islam dan 1 guru Moral">Guru ketiga</th><th style="width:90px">Waktu/minggu</th><th style="width:90px" title="Bilangan sesi 2 waktu berturut-turut">Sesi berkembar</th><th style="width:100px" title="Hadkan kepada waktu tertentu, cth 1-2 (waktu 1 dan 2) atau 1,2,5. Kosong = semua waktu.">Waktu dibenarkan</th><th style="width:36px"></th></tr>`+
+  $("#tblAssigns").innerHTML=`<tr><th>Kelas</th><th title="Pilih jika dua kelas belajar bersama untuk subjek ini">Gabung dengan kelas</th><th>Subjek</th><th>Guru</th><th>Guru kedua (kumpulan serentak)</th><th title="Cth. kelas digabung dengan 2 guru Pendidikan Islam dan 1 guru Moral">Guru ketiga</th><th style="width:90px">Waktu/minggu</th><th style="width:90px" title="Bilangan sesi 2 waktu berturut-turut">Sesi berkembar</th><th style="width:90px" title="Bilangan sesi 3 waktu berturut-turut">Sesi 3 waktu</th><th style="width:100px" title="Hadkan kepada waktu tertentu, cth 1-2 (waktu 1 dan 2) atau 1,2,5. Kosong = semua waktu.">Waktu dibenarkan</th><th style="width:36px"></th></tr>`+
     rows.map(a=>`<tr><td><select data-c="assigns" data-id="${a.id}" data-f="cls">${opt(S.classes,a.cls,x=>x.name)}</select></td>
     <td><select data-c="assigns" data-id="${a.id}" data-f="g2">${opt(S.classes.filter(x=>x.id!==a.cls),a.g2,x=>x.name)}</select></td>
     <td><select data-c="assigns" data-id="${a.id}" data-f="subj">${opt(S.subjects,a.subj,x=>x.code+" – "+x.name)}</select></td>
@@ -969,13 +971,14 @@ function renderData(){const dm=demand(),MP=maxDayP();
     <td><select data-c="assigns" data-id="${a.id}" data-f="co2">${opt(S.teachers,a.co2,x=>x.name)}</select></td>
     <td><input type="number" min="0" max="20" data-c="assigns" data-id="${a.id}" data-f="n" value="${a.n}"></td>
     <td><input type="number" min="0" max="10" data-c="assigns" data-id="${a.id}" data-f="nd" value="${a.nd!=null?a.nd:(a.dbl?Math.floor((+a.n||0)/2):0)}"></td>
+    <td><input type="number" min="0" max="6" data-c="assigns" data-id="${a.id}" data-f="nt" value="${a.nt||0}"></td>
     <td><input data-c="assigns" data-id="${a.id}" data-f="win" placeholder="semua" value="${esc(a.win||"")}"></td>
-    <td><button class="btn sm del" data-del="assigns" data-id="${a.id}">✕</button></td></tr>`).join("")||`<tr><td class="muted" colspan="10">Belum ada beban tugas.</td></tr>`}
+    <td><button class="btn sm del" data-del="assigns" data-id="${a.id}">✕</button></td></tr>`).join("")||`<tr><td class="muted" colspan="12">Belum ada beban tugas.</td></tr>`}
 $("#tab-data").addEventListener("change",e=>{const el=e.target;
   if(el.id==="asgFilter"){renderData();return}
   const c=el.dataset.c;if(!c)return;const o=byId(S[c],el.dataset.id);if(!o)return;const f=el.dataset.f;
   if(f==="days"){o.days=S.days.map((_,d)=>dayOK(o,d)?1:0);o.days[+el.dataset.di]=el.checked?1:0;if(!o.days.some(Boolean)){o.days[+el.dataset.di]=1;toast("Sekurang-kurangnya satu hari")}}
-  else o[f]=el.type==="checkbox"?el.checked:["maxDay","maxP","n","nd","maxCls","maxSame","maxPer"].includes(f)?Math.max(0,+el.value||0):el.value;
+  else o[f]=el.type==="checkbox"?el.checked:["maxDay","maxP","n","nd","nt","maxCls","maxSame","maxPer"].includes(f)?Math.max(0,+el.value||0):el.value;
   if(c==="assigns"&&(f==="g2"||f==="cls")){if(o.g2===o.cls)o.g2="";for(const k of Object.keys(S.place))if(k.split("#")[0]===o.id)delete S.place[k];
     if(o.g2)toast("Kelas digabung – tekan Jana Jadual semula")}
   if(c==="classes"&&(f==="tpl"||f==="maxP")){clearClass(o.id);toast("Susunan kelas ini dikosongkan – sila jana semula")}
@@ -1079,12 +1082,12 @@ function classHTML(O,cid,inter){
         h+=ps&&sl[p-1].e===sl[p].s?`<td class="cell" style="--c:${ksub?.color||"var(--accent)"}" title="${esc(S.khas.label)} – ${esc(tnames(ps.a))}"><div class="s">${esc(S.khas.short)}</div><div class="t">${esc(tcodes(ps.a))}</div>${sh(d)?`<div class="t tm">${tm(sl[p].s,sl[p].e)}</div>`:""}</td>`
           :`<td class="blk" title="Tiada guru pada waktu sebelumnya">${esc(S.khas.short)} ?</td>`;continue}
       if(ks.length){const s=O.byK[ks[0]],pl=S.place[s.k];let span=1;
-        if(ks.length===1&&s.len===2&&!(G[d+"-"+(p-1)]||[]).includes(s.k)&&p+1<sl.length&&sl[p].e===sl[p+1].s&&!(R&&ra===p+1)){const nx=G[d+"-"+(p+1)]||[];if(nx.length===1&&nx[0]===s.k)span=2}
+        if(ks.length===1&&!(G[d+"-"+(p-1)]||[]).includes(s.k))while(span<s.len){const q=p+span,nx=G[d+"-"+q]||[];if(q>=sl.length||sl[q-1].e!==sl[q].s||(R&&ra===q)||nx.length!==1||nx[0]!==s.k)break;span++}
         const clash=ks.length>1;
-        h+=`<td ${span>1?'colspan="2"':""} class="cell ${clash?"clash":""} ${pl.lock?"lock":""} ${sel&&ks.includes(sel)?"sel":mk}" style="--c:${sub(s.a.subj).color}" data-sl="${k}" title="${esc(ks.map(x=>desc(O.byK[x])).join(" | "))}">`+
+        h+=`<td ${span>1?`colspan="${span}"`:""} class="cell ${clash?"clash":""} ${pl.lock?"lock":""} ${sel&&ks.includes(sel)?"sel":mk}" style="--c:${sub(s.a.subj).color}" data-sl="${k}" title="${esc(ks.map(x=>desc(O.byK[x])).join(" | "))}">`+
           (clash?ks.map(x=>`<div class="t"><b>${esc(sub(O.byK[x].a.subj).code)}</b> ${esc(tcodes(O.byK[x].a))}</div>`).join("")
             :`<div class="s">${esc(sub(s.a.subj).code)}</div><div class="t">${esc(tcodes(s.a))}</div>${kls(s.a).length>1?`<div class="t">${esc(kName(s.a))}</div>`:""}`)+(sh(d)?`<div class="t tm">${tm(sl[p].s,sl[p+span-1].e)}</div>`:"")+`</td>`;
-        if(span>1)p++;continue}
+        p+=span-1;continue}
       const b=blockedAt(d,sl[p].s,sl[p].e);
       if(b){h+=`<td class="blk ${mk}" data-sl="${k}">${esc(b)}</td>`;continue}
       h+=`<td class="empty ${mk}" data-sl="${k}"></td>`}
@@ -1329,11 +1332,11 @@ function rozToData(R){
     const cs=[...new Set(l.g.map(clsOf).filter(i=>i>=0))];if(!cs.length)continue;
     if(cs.length>1)gabung++;if(l.t.length>2)lebih++;
     for(const c of cs){const k=[c,l.sj,l.t[0],l.t[1]??""].join("|");const a=A.get(k)||{c,sj:l.sj,t:l.t[0],co:l.t[1],n:0,nd:0};
-      a.n+=l.len*l.count;if(l.len===2)a.nd+=l.count;A.set(k,a);usedC.add(c);usedS.add(l.sj);l.t.slice(0,2).forEach(x=>usedT.add(x))}}
+      a.n+=l.len*l.count;if(l.len===2)a.nd+=l.count;if(l.len===3)a.nt=(a.nt||0)+l.count;A.set(k,a);usedC.add(c);usedS.add(l.sj);l.t.slice(0,2).forEach(x=>usedT.add(x))}}
   R.teachers.forEach((t,i)=>out.teachers.push({id:"rt"+i,name:t.name,code:t.code||t.name.slice(0,4),maxDay:10,off:[]}));
   R.classes.forEach((c,i)=>{if(usedC.has(i))out.classes.push({id:"rc"+i,name:c.name,maxP:0})});
   [...usedS].sort((a,b)=>a-b).forEach((id,i)=>{const s=R.subs.get(id);out.subjects.push({id:"rs"+id,code:s.code||s.name,name:s.name,color:PAL[i%PAL.length],khas:/pembentukan/i.test(s.name),pref:/jasmani/i.test(s.name)||/(^|-)PJ$/i.test(s.code)?"wajib":""})});
-  let i=0;for(const a of A.values())out.assigns.push({id:"ra"+i++,cls:"rc"+a.c,subj:"rs"+a.sj,tch:"rt"+a.t,co:a.co!=null?"rt"+a.co:"",n:a.n,nd:a.nd});
+  let i=0;for(const a of A.values())out.assigns.push({id:"ra"+i++,cls:"rc"+a.c,subj:"rs"+a.sj,tch:"rt"+a.t,co:a.co!=null?"rt"+a.co:"",n:a.n,nd:a.nd,nt:a.nt||0});
   if(tiadaGuru)out.nota.push(`${tiadaGuru} baris tanpa guru tidak diimport`);
   if(gabung)out.nota.push(`${gabung} kelas gabungan dipecahkan ikut kelas – semak`);
   if(lebih)out.nota.push(`${lebih} baris ada lebih 2 guru – hanya 2 diambil`);
