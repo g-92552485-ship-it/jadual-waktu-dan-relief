@@ -271,6 +271,12 @@ table.g.hel td.balik{text-align:center;font-size:10.5px;letter-spacing:2px;color
 table.g.hel td.akt{padding:0;height:1px}
 table.g.hel td.akt .ph{font-size:9.5px;letter-spacing:-.2px;padding-left:1px;padding-right:1px;background:#d8f0fb}
 table.g.hel td.akt .pk{background:#ffb3ee}
+table.g.biasa th,table.g.biasa td{border:1px solid #d6d3e4}
+table.g.biasa td{height:52px}
+table.g.biasa td.cell{border-left:1px solid #d6d3e4;background:color-mix(in srgb,var(--c) 13%,var(--surface));padding:3px 2px}
+table.g.biasa tr.hari>*{border-top:1px solid #d6d3e4}
+table.g.biasa td.akt .pk{background:#ffb3ee}
+table.g.biasa thead th{padding:4px 2px}
 .upd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:24px;font-size:14px}
 .upd a{text-decoration:none}
 .hsmall .hcard{border-radius:20px;padding:16px 18px;gap:14px;box-shadow:6px 6px 0 var(--ink)}
@@ -364,7 +370,7 @@ table.g.hel td.akt .pk{background:#ffb3ee}
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/1_3E-vtGZ7eQ1RTUvi5ISfsrGgiG1sXvy" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>4.3</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>4.5</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -575,10 +581,10 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const uid=()=>Math.random().toString(36).slice(2,9);
 const byId=(arr,id)=>arr.find(x=>x.id===id);
 
-// Tetapan asal (umum): 1 waktu = 30 minit; rehat 10:00–10:20; Tingkatan 1 Perhimpunan 7:30–8:00 atau PKR 15 minit 7:45–8:00, PdPC 8:00; Tingkatan 2–5 PdPC 7:30
-const DEF_TPL=[{id:"m23",name:"Tingkatan 2–3",rehatAfter:5,rehatMin:30,khasMin:0,pDay:"10,11,10,11,7",sDay:"08:00,07:30,07:30,07:30,07:30",rDay:"4,5,5,5,5"},
+// Tetapan asal (umum): 1 waktu = 30 minit; rehat 10:00–10:30; Tingkatan 1 Perhimpunan 7:30–8:00 atau PKR 15 minit 7:45–8:00, PdPC 8:00; sama untuk semua tingkatan
+const DEF_TPL=[{id:"m23",name:"Tingkatan 2–3",rehatAfter:4,rehatMin:30,khasMin:0,pDay:"10,11,10,11,7",sDay:"08:00,08:00,08:00,08:00,08:00",rDay:"4,4,4,4,4"},
   {id:"t1",name:"Tingkatan 1",rehatAfter:4,rehatMin:30,khasMin:0,pDay:"11,11,10,10,7",sDay:"08:00,08:00,08:00,08:00,08:00",rDay:"4,4,4,4,4"},
-  {id:"ma",name:"Tingkatan 4–5",rehatAfter:5,rehatMin:30,khasMin:0,pDay:"10,11,10,11,7",sDay:"08:00,07:30,07:30,07:30,07:30",rDay:"4,5,5,5,5"}];
+  {id:"ma",name:"Tingkatan 4–5",rehatAfter:4,rehatMin:30,khasMin:0,pDay:"10,11,10,11,7",sDay:"08:00,08:00,08:00,08:00,08:00",rDay:"4,4,4,4,4"}];
 const DEF_DAYS=[{n:"Ahad",p:11,ol:"Perhimpunan"},...["Isnin","Selasa","Rabu","Khamis"].map(n=>({n,p:11,os:"07:45",ol:"PKR"}))];
 function blank(){return{v:2,school:"",start:"07:30",dur:30,
   days:JSON.parse(JSON.stringify(DEF_DAYS)),
@@ -589,6 +595,10 @@ function load(){try{const v=JSON.parse(LS.get(KEY));if(v&&Array.isArray(v.days))
     v.days=v.days.map(d=>({n:d.n,p:Math.max(1,(+d.p||11)-1)}));
     v.classes=(v.classes||[]).map(c=>({id:c.id,name:c.name,maxP:0,tpl:c.khas?"tpY1":+c.rehat===6?"tp2":"tp1"}));
     v.khas={label:v.khas?.label||b.khas.label,short:v.khas?.short||b.khas.short};v.place={};delete v.rehatAfter;delete v.rehatDur}
+  // pola asal lama yang belum diubah cikgu: ikut masa mula & rehat baharu
+  (v.templates||[]).forEach(T=>{const lama=T.sDay==="08:00,07:30,07:30,07:30,07:30"&&T.rDay==="4,5,5,5,5"&&+T.rehatAfter===5,
+      lama1=T.sDay==="08:00,08:00,08:00,08:00,08:00"&&T.rDay==="4,4,4,4,4"&&+T.rehatAfter===4&&+T.rehatMin===20;
+    if((lama||lama1)&&!T.mula&&!T.rehatMula)Object.assign(T,{sDay:"08:00,08:00,08:00,08:00,08:00",rDay:"4,4,4,4,4",rehatAfter:4,rehatMin:30})});
   return Object.assign(b,v,{v:2})}}catch{}return blank()}
 let S=load();
 const DEF_CREST='<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="#1747b8" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M13 14h3M8 17h3"/></svg>';
@@ -606,7 +616,7 @@ const toMin=t=>{const[h,m]=String(t||"07:45").split(":").map(Number);return h*60
 const fmt=m=>{const h=Math.floor(m/60),h12=h>12?h-12:h;return h12+":"+String(m%60).padStart(2,"0")};
 const tm=(a,b)=>fmt(a)+"–"+fmt(b);
 const cls=id=>byId(S.classes,id), tch=id=>byId(S.teachers,id), sub=id=>byId(S.subjects,id);
-const rehatPre=T=>T.id==="t1"||S.days.every(d=>d.ol)&&(+S.dur||30)===30&&!S.days.some(d=>d.os)?2:1;
+const rehatPre=T=>T.id==="t1"||S.days.some(d=>d.ol)?2:1;
 const tplOf=c=>byId(S.templates,c?.tpl)||S.templates[0]||{rehatAfter:0,rehatMin:0,khasMin:0};
 const maxDayP=()=>Math.max(0,...S.days.map(d=>+d.p||0));
 const tplDayP=(T,d)=>{const v=String(T.pDay||"").split(/[,\s]+/).filter(Boolean)[d];return v!=null&&v!==""&&!isNaN(+v)?+v:99};
@@ -1103,20 +1113,19 @@ function classKey(cid){const c=cls(cid),by=new Map();
 function classHTML(O,cid,inter){
   const c=cls(cid);
   if(tplOf(c)?.id==="t1")return classHel(O,cid,inter); // Tingkatan 1: gaya helaian peruntukan
-  const L=layoutOf(c),R=L.rehat,V=S.days.some((_,d)=>{const x=daySlots(c,d);return x[0]?.s!==L[0]?.s||x.rehat?.at!==R?.at||x.rehat?.s!==R?.s})||new Set(S.days.map((_,d)=>{const o=daySlots(c,d).open;return o?o.s+"-"+o.e:""}).filter(Boolean)).size>1,sh=d=>V||tplShift(tplOf(c),d),G=O.C[cid]||{},M=inter&&sel?targetMarks(O,cid):{};
+  const L=layoutOf(c),R=L.rehat,V=S.days.some((_,d)=>{const x=daySlots(c,d);return x[0]?.s!==L[0]?.s||x.rehat?.at!==R?.at||x.rehat?.s!==R?.s}),sh=d=>V||tplShift(tplOf(c),d),G=O.C[cid]||{},M=inter&&sel?targetMarks(O,cid):{};
   const masaKey=d=>{const x=O.slotsC(cid,d),p=pkrOf(c,d);return x.map(y=>y.s+"-"+y.e).join()+"|"+(x.rehat?x.rehat.at+":"+x.rehat.s+"-"+x.rehat.e:"")+"|"+(p?p.s+"-"+p.e:"")};
   const KS=S.days.map((_,d)=>masaKey(d)),kira=k=>KS.filter(x=>x===k).length,SL=S.days.map((_,d)=>O.slotsC(cid,d)),lain2=(a,b)=>{const x=SL[a],y=SL[b],n=Math.min(x.length,y.length);for(let i=0;i<n;i++)if(x[i].s!==y[i].s||x[i].e!==y[i].e)return true;
-    const u=SL[a].open,v=SL[b].open;if(u&&v&&(u.s!==v.s||u.e!==v.e))return true;
-    const p=pkrOf(c,a),q=pkrOf(c,b);return!!(x.rehat&&y.rehat&&(x.rehat.s!==y.rehat.s||x.rehat.at!==y.rehat.at))||!!(p&&q&&p.s!==q.s)},
+    return!!(x.rehat&&y.rehat&&(x.rehat.s!==y.rehat.s||x.rehat.at!==y.rehat.at))},
     mirip=d=>SL.filter((_,e)=>!lain2(d,e)).length,lazim=SL.reduce((b,x,d)=>mirip(d)>mirip(b)||(mirip(d)===mirip(b)&&x.length>SL[b].length)?d:b,0);
   const HL=V?O.slotsC(cid,lazim):L,HR=V?HL.rehat:R,HP=pkrOf(c,lazim);
-  const N1=S.days.every((_,d)=>{const o=O.slotsC(cid,d).open;return o&&o.e-o.s===(+S.dur||30)})?1:0,selepas=(x,r)=>r&&x.s>=r.e?1:0,nom=(x,r)=>x.type==="w"?x.wn+N1+selepas(x,r):slotLabel(x);
+  const N1=S.days.some((_,d)=>O.slotsC(cid,d).open)?1:0,selepas=(x,r)=>r&&x.s>=r.e?1:0,nom=(x,r)=>x.type==="w"?x.wn+N1+selepas(x,r):slotLabel(x);
   // masa petak pagi: satu baris jika semua hari sama; jika tidak, masa lazim dahulu dan hari lain dinamakan
   const pagiMasa=()=>{const G2=new Map;S.days.forEach((x,d)=>{const o=O.slotsC(cid,d).open;if(!o)return;const k=tm(o.s,o.e);G2.set(k,[...(G2.get(k)||[]),x.n])});
     return[...G2].sort((a,b)=>b[1].length-a[1].length).map(([k,n],i)=>i?`<small>${esc(n.join(", "))}<br>${k}</small>`:`<small>${k}</small>`).join("")};
   const rehTh=HR?`<th class="rh">${HR.at+1+N1}<small>REHAT</small><small>${tm(HR.s,HR.e)}</small></th>`:"";
-  let h=`<table class="g"><thead><tr><th class="dh">Hari</th>`;
-  if(S.days.some((_,d)=>O.slotsC(cid,d).open))h+=`<th class="rh akth">${N1?1:"PAGI"}${V?(HL.open?`<small>${tm(HL.open.s,HL.open.e)}</small>`:""):pagiMasa()}</th>`;
+  let h=`<table class="g biasa"><thead><tr><th class="dh">Hari</th>`;
+  if(S.days.some((_,d)=>O.slotsC(cid,d).open))h+=`<th class="rh akth">1${pagiMasa()}</th>`;
   if(V)L.forEach((y,p)=>{const x=HL[p];if(HR&&HR.at===p)h+=rehTh;h+=`<th>${x?nom(x,HR)+`<small>${tm(x.s,x.e)}</small>`:p+1+N1+(HR&&p>=HR.at?1:0)}</th>`});else L.forEach((x,p)=>{if(R&&R.at===p)h+=rehTh;h+=`<th ${x.type==="k"?'class="kh" title="'+esc(S.khas.label)+'"':""}>${nom(x,R)}<small>${tm(x.s,x.e)}</small></th>`});
   if(V?HR&&HR.at===L.length:R&&R.at===L.length)h+=rehTh;
   const Z=L.tutup,zKey=d=>{const z=O.slotsC(cid,d).tutup;return z?tm(z.s,z.e):""};
