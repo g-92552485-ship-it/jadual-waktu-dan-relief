@@ -92,7 +92,7 @@ td.rest .tm{margin-top:2px;font-size:10px;letter-spacing:0;color:var(--ok)}
 table.g.u td{height:58px;padding:2px}
 table.g.u td.u{padding:0}
 table.g thead th.rh small{writing-mode:horizontal-tb}
-table.g th.kh{width:50px;background:color-mix(in srgb,var(--accent) 35%,var(--surface-2))}
+table.g th.kh{width:104px;background:color-mix(in srgb,var(--accent) 35%,var(--surface-2))}
 table.g th.rh{width:52px;background:var(--accent-soft);font-size:10px;font-weight:700}
 table.g td.rh{width:26px;background:var(--accent-soft);font-size:10px;font-weight:700;letter-spacing:2px;writing-mode:vertical-rl;text-orientation:upright}
 table.g td{height:54px;background:var(--surface)}
@@ -244,6 +244,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
 .hcard p b{color:var(--ink)}
 .hcard p .warn{color:var(--red);font-weight:700}
 .saveadd{display:inline-flex;gap:8px;flex-wrap:wrap}
+table.g td.kc .t{font-size:10px;line-height:1.25;overflow-wrap:normal;word-break:normal}
 .upd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:24px;font-size:14px}
 .upd a{text-decoration:none}
 .hsmall .hcard{border-radius:20px;padding:16px 18px;gap:14px;box-shadow:6px 6px 0 var(--ink)}
@@ -337,7 +338,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/14MWXkijz7iX5t4YPMwgFQqq5UtK9LApK" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>2.4</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>2.5</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -1066,9 +1067,10 @@ function classHTML(O,cid,inter){
   const zTd=d=>{const k=zKey(d);if(d&&zKey(d-1)===k&&!tr(d))return"";let n=1;while(d+n<ND()&&zKey(d+n)===k&&!tr(d+n))n++;
     return k?`<td class="rest zh" rowspan="${n}">${esc(Z.label.toUpperCase())}${k!==tm(Z.s,Z.e)?`<div class="tm">${k}</div>`:""}</td>`:`<td class="na" rowspan="${n}"></td>`};
   // Masa tidak ditulis dalam petak: baris masa diletak di atas hari yang waktunya berbeza
-  const tKey=d=>{const x=O.slotsC(cid,d);return x.map(y=>y.s+"-"+y.e).join()+"|"+(x.rehat?x.rehat.s+"-"+x.rehat.e:"")};
-  const hKey=L.map(y=>y.s+"-"+y.e).join()+"|"+(R?R.s+"-"+R.e:"");
-  const tr=d=>tKey(d)!==(d?tKey(d-1):(false?"":hKey));
+  // baris masa hanya jika masa petak berbeza; hari yang cuma kurang/lebih waktu tidak perlu
+  const BR=[];{let ref={s:L.map(y=>y.s+"-"+y.e),r:R?R.s+"-"+R.e:""};S.days.forEach((_,d)=>{const x=O.slotsC(cid,d),k=x.map(y=>y.s+"-"+y.e),r=x.rehat?x.rehat.s+"-"+x.rehat.e:"";
+    BR[d]=k.some((v,i)=>v!==ref.s[i])||!!(r&&r!==ref.r);if(BR[d])ref={s:k.concat(ref.s.slice(k.length)),r:r||ref.r}})}
+  const tr=d=>BR[d];
   const timeRow=d=>{const x=O.slotsC(cid,d),at=R?.at,rc=x.rehat?`<th class="rh"><small>${tm(x.rehat.s,x.rehat.e)}</small></th>`:(R?"<th></th>":"");let h=`<tr class="trow"><th class="dh"><small>Masa</small></th>`;
     for(let p=0;p<L.length;p++){if(R&&at===p)h+=rc;h+=x[p]?`<th><small>${tm(x[p].s,x[p].e)}</small></th>`:"<th></th>"}
     if(R&&at===L.length)h+=rc;if(Z)h+=`<th class="rh zh"><small>${zKey(d)}</small></th>`;return h+"</tr>"};
@@ -1082,14 +1084,14 @@ function classHTML(O,cid,inter){
       const k=d+"-"+p,ks=G[k]||[],mk=M[k]||"";
       if(p>=sl.length){h+=`<td class="na"></td>`;continue}
       if(follow()&&sl[p].type==="k"&&!ks.length){const pk=(G[d+"-"+(p-1)]||[])[0],ps=pk&&O.byK[pk],ksub=S.subjects.find(x=>x.khas);
-        h+=ps&&sl[p-1].e===sl[p].s?`<td class="cell" style="--c:${ksub?.color||"var(--accent)"}" title="${esc(S.khas.label)} – ${esc(tnames(ps.a))}"><div class="s">${esc(S.khas.short)}</div><div class="t">${esc(tcodes(ps.a))}</div></td>`
+        h+=ps&&sl[p-1].e===sl[p].s?`<td class="cell kc" style="--c:${ksub?.color||"var(--accent)"}" title="${esc(S.khas.label)} – ${esc(tnames(ps.a))}"><div class="s">${esc(S.khas.short)}</div><div class="t">${esc(tcodes(ps.a)).replace(/\+/g,"+<wbr>")}</div></td>`
           :`<td class="blk" title="Tiada guru pada waktu sebelumnya">${esc(S.khas.short)} ?</td>`;continue}
       if(ks.length){const s=O.byK[ks[0]],pl=S.place[s.k];let span=1;
         if(ks.length===1&&!(G[d+"-"+(p-1)]||[]).includes(s.k))while(span<s.len){const q=p+span,nx=G[d+"-"+q]||[];if(q>=sl.length||sl[q-1].e!==sl[q].s||(R&&R.at===q)||nx.length!==1||nx[0]!==s.k)break;span++}
         const clash=ks.length>1;
         h+=`<td ${span>1?`colspan="${span}"`:""} class="cell ${clash?"clash":""} ${pl.lock?"lock":""} ${sel&&ks.includes(sel)?"sel":mk}" style="--c:${sub(s.a.subj).color}" data-sl="${k}" title="${esc(ks.map(x=>desc(O.byK[x])).join(" | "))}">`+
           (clash?ks.map(x=>`<div class="t"><b>${esc(sub(O.byK[x].a.subj).code)}</b> ${esc(tcodes(O.byK[x].a))}</div>`).join("")
-            :`<div class="s">${esc(sub(s.a.subj).code)}</div><div class="t">${esc(tcodes(s.a))}</div>${kls(s.a).length>1?`<div class="t">${esc(kName(s.a))}</div>`:""}`)+`</td>`;
+            :`<div class="s">${esc(sub(s.a.subj).code)}</div><div class="t">${esc(tcodes(s.a)).replace(/\+/g,"+<wbr>")}</div>${kls(s.a).length>1?`<div class="t">${esc(kName(s.a))}</div>`:""}`)+`</td>`;
         p+=span-1;continue}
       const b=blockedAt(d,sl[p].s,sl[p].e);
       if(b){h+=`<td class="blk ${mk}" data-sl="${k}">${esc(b)}</td>`;continue}
