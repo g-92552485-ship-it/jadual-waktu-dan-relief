@@ -47,3 +47,7 @@ Jumlah waktu dalam data contoh hanyalah contoh, bukan peruntukan rasmi KPM.
 
 ## Bantuan
 © 2026 Cikgu Fatin SK Kemubu. Ada sebarang masalah, hubungi 0142998772.
+
+## Waktu rehat untuk subjek
+
+Di **Guru, Kelas & Beban → Mata pelajaran**, pilih **Utamakan sebelum rehat**, **Wajib sebelum rehat** atau **Wajib selepas rehat** (contohnya Tasmik).

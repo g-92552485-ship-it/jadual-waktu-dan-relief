@@ -337,7 +337,7 @@ dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(-
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/1_3E-vtGZ7eQ1RTUvi5ISfsrGgiG1sXvy" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>1.4</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>1.5</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -657,10 +657,12 @@ function staticBad(s,d,p,sl){
     if(!isK&&x.type==="k")return`slot ${S.khas.short} dikhaskan untuk ${kl}`;
     if(i>0&&sl[p+i-1].e!==x.s)return"waktu berkembar merentasi rehat"}
   {const W=winSet(s.a);if(W)for(let i=0;i<s.len;i++){const x=sl[p+i];if(x.type!=="w"||!W.has(x.wn))return`hanya waktu ${s.a.win} untuk ${sub(s.a.subj)?.code} ${c?.name}`}}
-  {const su=sub(s.a.subj);if(su?.pref==="wajib"&&sl.rehat&&p+s.len-1>=sl.rehat.at)return`${su.code} wajib sebelum rehat`}
+  {const su=sub(s.a.subj);if(su?.pref==="wajib"&&sl.rehat&&p+s.len-1>=sl.rehat.at)return`${su.code} wajib sebelum rehat`;
+   if(su?.pref==="selepas"&&sl.rehat&&p<sl.rehat.at)return`${su.code} wajib selepas rehat`}
   if(kls(s.a).length>1){const c2=cls(s.a.g2),sl2=daySlots(c2,d),q=mateP(sl,p,s.len,sl2);
     if(q<0)return`masa ${c.name} dan ${c2.name} tidak sama pada slot ini`;
-    if(sub(s.a.subj)?.pref==="wajib"&&sl2.rehat&&q+s.len-1>=sl2.rehat.at)return`${sub(s.a.subj).code} wajib sebelum rehat (${c2.name})`}
+    if(sub(s.a.subj)?.pref==="wajib"&&sl2.rehat&&q+s.len-1>=sl2.rehat.at)return`${sub(s.a.subj).code} wajib sebelum rehat (${c2.name})`;
+    if(sub(s.a.subj)?.pref==="selepas"&&sl2.rehat&&q<sl2.rehat.at)return`${sub(s.a.subj).code} wajib selepas rehat (${c2.name})`}
   const s0=sl[p].s,e0=extEnd(sl,p,s.len),b=blockedAt(d,s0,e0);if(b)return"slot tertutup ("+b+")";
   if(e0>sl[p+s.len-1].e&&sub(s.a.subj)?.noKhas)return`${sub(s.a.subj).code} tidak boleh bersambung dengan ${S.khas.short}`;
   if(e0>sl[p+s.len-1].e)for(const id of tids(s.a))if(tch(id).noKhas)return`${tch(id).name} tidak boleh mengajar ${S.khas.short} (waktu sebelum ${S.khas.short})`;
@@ -950,7 +952,7 @@ function renderData(){const dm=demand(),MP=maxDayP();
     <td><input type="number" min="0" max="50" data-c="subjects" data-id="${s.id}" data-f="maxCls" value="${+s.maxCls||0}"></td>
     <td><input type="number" min="0" max="50" data-c="subjects" data-id="${s.id}" data-f="maxSame" value="${+s.maxSame||0}"></td>
     <td><input type="number" min="0" max="20" data-c="subjects" data-id="${s.id}" data-f="maxPer" value="${+s.maxPer||0}"></td>
-    <td><select data-c="subjects" data-id="${s.id}" data-f="pref"><option value="">Tiada</option><option value="pagi" ${s.pref==="pagi"?"selected":""}>Utamakan sebelum rehat</option><option value="wajib" ${s.pref==="wajib"?"selected":""}>Wajib sebelum rehat</option></select></td>
+    <td><select data-c="subjects" data-id="${s.id}" data-f="pref"><option value="">Tiada</option><option value="pagi" ${s.pref==="pagi"?"selected":""}>Utamakan sebelum rehat</option><option value="wajib" ${s.pref==="wajib"?"selected":""}>Wajib sebelum rehat</option><option value="selepas" ${s.pref==="selepas"?"selected":""}>Wajib selepas rehat</option></select></td>
     <td style="text-align:center"><input type="checkbox" data-c="subjects" data-id="${s.id}" data-f="noKhas" ${s.noKhas?"checked":""}></td>
     <td style="text-align:center"><input type="checkbox" data-c="subjects" data-id="${s.id}" data-f="khas" ${s.khas?"checked":""}></td>
     <td><input type="color" data-c="subjects" data-id="${s.id}" data-f="color" value="${s.color||"#1747b8"}"></td><td><button class="btn sm del" data-del="subjects" data-id="${s.id}">✕</button></td></tr>`).join("")||`<tr><td class="muted">Belum ada subjek.</td></tr>`;
