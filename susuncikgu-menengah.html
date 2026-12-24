@@ -343,7 +343,7 @@ table.g td.akt>div:only-child{padding:11px 3px}
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/1_3E-vtGZ7eQ1RTUvi5ISfsrGgiG1sXvy" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>2.2</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>2.3</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -948,10 +948,11 @@ function demand(){const ss=sessions(),C={},K={},T={};for(const s of ss){if(sub(s
 function classSlots(c,type){let n=0;S.days.forEach((_,d)=>{for(const x of daySlots(c,d))if(x.type===type&&!blockedAt(d,x.s,x.e))n++});return n}
 function guessTpl(name){const m=String(name).match(/\d/);const y=m?+m[0]:0;return byId(S.templates,y===1?"t1":y>=4?"ma":"m23")?.id||S.templates[0].id}
 function renderData(){const dm=demand(),MP=maxDayP();
-  $("#tblTeachers").innerHTML=`<tr><th>Nama</th><th style="width:70px">Kod</th><th style="width:70px">Maks/hari</th><th style="width:70px" title="Guru ini tidak boleh mengajar slot khas (cth. penyelaras PKR)">Bukan guru ${esc(S.khas.short||"slot khas")}</th><th style="width:110px">Tak tersedia</th><th style="width:60px">Beban</th><th style="width:36px"></th></tr>`+
+  $("#tblTeachers").innerHTML=`<tr><th>Nama</th><th style="width:70px">Kod</th><th style="width:70px">Maks/hari</th><th style="width:70px" title="Guru ini tidak boleh mengajar slot khas (cth. penyelaras PKR)">Bukan guru ${esc(S.khas.short||"slot khas")}</th><th style="width:70px" title="Tidak akan dicadangkan sebagai guru relief (cth. Guru Penasihat Kokurikulum yang bukan nama orang)">Bukan guru relief</th><th style="width:110px">Tak tersedia</th><th style="width:60px">Beban</th><th style="width:36px"></th></tr>`+
     S.teachers.map(t=>`<tr><td><input data-c="teachers" data-id="${t.id}" data-f="name" value="${esc(t.name)}"></td><td><input data-c="teachers" data-id="${t.id}" data-f="code" value="${esc(t.code)}"></td>
     <td><input type="number" min="1" max="16" data-c="teachers" data-id="${t.id}" data-f="maxDay" value="${t.maxDay||""}"></td>
     <td style="text-align:center"><input type="checkbox" data-c="teachers" data-id="${t.id}" data-f="noKhas" ${t.noKhas?"checked":""}></td>
+    <td style="text-align:center"><input type="checkbox" data-c="teachers" data-id="${t.id}" data-f="noRelief" ${noRel(t)?"checked":""}></td>
     <td><button class="btn sm" data-off="${t.id}">${(t.off||[]).length?(t.off.length+" slot"):"Tetapkan"}</button></td>
     <td class="num">${dm.T[t.id]||0}</td><td><button class="btn sm del" data-del="teachers" data-id="${t.id}">✕</button></td></tr>`).join("")||`<tr><td class="muted">Belum ada guru.</td></tr>`;
   $("#tblClasses").innerHTML=`<tr><th>Nama kelas</th><th style="width:190px">Guru kelas</th><th style="width:170px">Pola masa</th><th style="width:120px">Waktu mengajar maks/hari</th><th style="width:100px">Beban / slot</th><th style="width:36px"></th></tr>`+
@@ -1222,11 +1223,13 @@ const tTitle=t=>t?t.name:"?";
 function reliefCount(tid,ds,sameDay){let n=0;const mo=ds.slice(0,7);for(const[k,R]of Object.entries(S.relief||{})){if(sameDay?k!==ds:k.slice(0,7)!==mo)continue;
   for(const[sk,v]of Object.entries(R.rows||{}))if(v===tid)n+=(_sl??=new Map(sessions().map(x=>[x.k,x.len]))).get(sk)||1}return n}
 let _sl=null;
+// "Guru" umum (cth. Guru Penasihat Kokurikulum) bukan orang: tidak dijadikan guru relief
+const noRel=t=>!!t&&(t.noRelief??/penasihat|kokurikulum|\bkoko\b/i.test(t.name+" "+t.code));
 function gCtx(ds){const d=dayOfDate(ds),R=RELd(ds),O=buildOcc(),ab=R.absent||{},rows=[];
   if(d>=0)for(const s of O.ss){const v=O.IV[s.k];if(!v||v.d!==d)continue;const out=tids(s.a).filter(id=>ab[id]!=null);if(!out.length)continue;
     rows.push({k:s.k,s,v,out,stay:tids(s.a).filter(id=>ab[id]==null)})}
   const ci=new Map(S.classes.map((c,i)=>[c.id,i]));rows.sort((a,b)=>a.v.s-b.v.s||ci.get(a.s.a.cls)-ci.get(b.s.a.cls));
-  const val=r=>{const x=R.rows?.[r.k];return x!=null?x:(r.stay.length&&!String(sub(r.s.a.subj).code).includes("/")?"-":"")};
+  const val=r=>{const x=R.rows?.[r.k];return x!=null&&!noRel(tch(x))?x:(r.stay.length&&!String(sub(r.s.a.subj).code).includes("/")?"-":"")};
   return{d,R,O,ab,rows,val}}
 // guru boleh ganti? pulangkan "" jika lapang, atau sebab
 function gBusy(C,tid,r){const{d,O,ab,rows,val}=C;if(ab[tid]!=null)return"tidak hadir";
@@ -1238,11 +1241,11 @@ function gScore(C,tid,r,ds){const{d,O,rows,val}=C;const L=(O.TI[tid]?.[d]||[]).m
   const MR=MAXRUN(),run=longestRun(L);return{mon:reliefCount(tid,ds),today,run,bad:MR&&run>MR,sc:reliefCount(tid,ds)*10+today*3+(MR&&run>MR?200:0)}}
 function renderGanti(){_sl=null;const ds=gDate;$("#gDate").value=ds;const C=gCtx(ds);
   $("#gDay").textContent=C.d<0?"Bukan hari persekolahan":S.days[C.d].n;
-  $("#gAbsent").innerHTML=S.teachers.map(t=>{const on=C.ab[t.id]!=null;return`<label class="${on?"on":""}"><input type="checkbox" data-gab="${t.id}" ${on?"checked":""} ${C.d<0?"disabled":""}><span>${esc(t.name)}</span>${on?`<select data-grsn="${t.id}">${RSN.map(x=>`<option ${C.ab[t.id]===x?"selected":""}>${esc(x)}</option>`).join("")}</select>`:""}</label>`}).join("")||`<p class="muted">Belum ada guru.</p>`;
+  $("#gAbsent").innerHTML=S.teachers.filter(t=>!noRel(t)||C.ab[t.id]!=null).map(t=>{const on=C.ab[t.id]!=null;return`<label class="${on?"on":""}"><input type="checkbox" data-gab="${t.id}" ${on?"checked":""} ${C.d<0?"disabled":""}><span>${esc(t.name)}</span>${on?`<select data-grsn="${t.id}">${RSN.map(x=>`<option ${C.ab[t.id]===x?"selected":""}>${esc(x)}</option>`).join("")}</select>`:""}</label>`}).join("")||`<p class="muted">Belum ada guru.</p>`;
   if(C.d<0){$("#gRows").innerHTML=`<p class="muted">Tarikh ini bukan hari persekolahan (${esc(S.days.map(x=>x.n).join(", "))}).</p>`;$("#gStat").innerHTML="";return}
   $("#gRows").innerHTML=!C.rows.length?`<p class="muted">${Object.keys(C.ab).length?"Guru tidak hadir tiada kelas pada hari ini.":"Tiada guru ditanda tidak hadir."}</p>`:
     `<table class="tt"><tr><th style="width:110px">Masa</th><th>Kelas</th><th>Subjek</th><th>Guru tidak hadir</th><th style="width:330px">Guru relief</th></tr>`+C.rows.map(r=>{const v=C.val(r);
-      const cand=S.teachers.map(t=>({t,b:gBusy(C,t.id,r),...gScore(C,t.id,r,ds)}));const free=cand.filter(x=>!x.b).sort((a,b)=>a.sc-b.sc),busy=cand.filter(x=>x.b);
+      const cand=S.teachers.filter(t=>!noRel(t)).map(t=>({t,b:gBusy(C,t.id,r),...gScore(C,t.id,r,ds)}));const free=cand.filter(x=>!x.b).sort((a,b)=>a.sc-b.sc),busy=cand.filter(x=>x.b);
       return`<tr><td>${tm(r.v.s,r.v.e)}${r.v.e>r.v.se?`<br><span class="muted">termasuk ${esc(S.khas.short)}</span>`:""}</td><td>${esc(kName(r.s.a))}</td><td>${esc(sub(r.s.a.subj).code)}</td>
       <td>${r.out.map(id=>esc(tch(id).name)).join("<br>")}${r.stay.length?`<br><span class="muted">${esc(r.stay.map(id=>tch(id).code).join(", "))} ada di kelas</span>`:""}</td>
       <td><select data-grow="${r.k}" style="${v?"":"border-color:var(--red)"}"><option value="">— pilih guru relief —</option><option value="-" ${v==="-"?"selected":""}>Tidak perlu ganti</option>
@@ -1252,7 +1255,7 @@ function renderGanti(){_sl=null;const ds=gDate;$("#gDate").value=ds;const C=gCtx
   $("#gStat").innerHTML=st.length?`<table class="tt"><tr><th>Guru</th><th style="width:140px">Waktu ganti (${esc(new Date(ds+"T00:00").toLocaleDateString("ms-MY",{month:"long",year:"numeric"}))})</th></tr>`+st.map(([t,n])=>`<tr><td>${esc(t.name)}</td><td class="num">${n}</td></tr>`).join("")+`</table>`:`<p class="muted">Belum ada rekod ganti bulan ini.</p>`}
 function gAuto(){_sl=null;const ds=gDate,R=RELd(ds,true);let n=0;
   for(;;){const C=gCtx(ds);const r=C.rows.find(r=>!C.val(r));if(!r)break;
-    const best=S.teachers.filter(t=>!gBusy(C,t.id,r)).map(t=>({t,...gScore(C,t.id,r,ds)})).sort((a,b)=>a.sc-b.sc)[0];
+    const best=S.teachers.filter(t=>!noRel(t)&&!gBusy(C,t.id,r)).map(t=>({t,...gScore(C,t.id,r,ds)})).sort((a,b)=>a.sc-b.sc)[0];
     R.rows[r.k]=best?best.t.id:"-";if(best)n++}
   save();renderGanti();toast(n?`${n} kelas diisi dengan cadangan`:"Tiada kelas perlu diisi")}
 $("#gDate").onchange=e=>{if(!e.target.value)return;gDate=e.target.value;LS.set(KEY+".gdate",gDate);renderGanti()};
