@@ -339,7 +339,7 @@ table.g td.rest.akt{font-size:11.5px;line-height:1.35;letter-spacing:0;overflow-
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/1_3E-vtGZ7eQ1RTUvi5ISfsrGgiG1sXvy" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>1.8</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>1.9</b> (24 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -556,7 +556,7 @@ const DEF_TPL=[{id:"m23",name:"Tingkatan 2–3",rehatAfter:6,rehatMin:20,khasMin
 const DEF_DAYS=[{n:"Isnin",p:13,ol:"Perhimpunan"},{n:"Selasa",p:13,ol:"PK"},{n:"Rabu",p:13,ol:"PK"},{n:"Khamis",p:13,ol:"PK"},{n:"Jumaat",p:9,os:"07:20",ol:"Yasin"}];
 function blank(){return{v:2,school:"",start:"07:30",dur:30,
   days:JSON.parse(JSON.stringify(DEF_DAYS)),
-  khas:{label:"Slot khas",short:"KHAS",follow:true},templates:JSON.parse(JSON.stringify(DEF_TPL)),
+  khas:{label:"Pembentukan Karakter",short:"PKR",follow:true},templates:JSON.parse(JSON.stringify(DEF_TPL)),
   blocked:{},teachers:[],classes:[],subjects:[],assigns:[],place:{}}}
 function load(){try{const v=JSON.parse(LS.get(KEY));if(v&&Array.isArray(v.days)){const b=blank();
   if(v.v!==2){ // data versi lama: tukar ke pola masa
@@ -612,6 +612,11 @@ function UNIT(){let g=+S.dur||30;for(const T of S.templates){if(T.mula)g=gcd(g,M
 function keyHit(keys,d,s,e,map){for(const k of keys){const[dd,b]=k.split("-").map(Number);if(dd!==d)continue;const[bs,be]=bellIv(b);if(bs<e&&s<be)return map?map[k]:"Tidak tersedia"}return""}
 const blockedAt=(d,s,e)=>keyHit(Object.keys(S.blocked),d,s,e,S.blocked);
 const offAt=(t,d,s,e)=>t?keyHit(t.off||[],d,s,e,null):"";
+// Slot PKR pagi (sebelum PdPC): diambil daripada aktiviti awal "PK"/"PKR"; gurunya ikut baris beban PKR, jika tiada ikut guru kelas
+const PKR_RE=/^(pk|pkr|pembentukan karakter)$/i,PKR_TIME=/\s*(\d{1,2})[:.](\d{2})\s*[–-]\s*(\d{1,2})[:.](\d{2})/;
+function pkrOf(c,d){const o=daySlots(c,d).open;if(!o)return null;for(const part of String(o.label).split("·")){if(!PKR_RE.test(part.replace(PKR_TIME,"").trim()))continue;const m=part.match(PKR_TIME);return m?{s:+m[1]*60+ +m[2],e:+m[3]*60+ +m[4]}:{s:o.s,e:o.e}}return null}
+function pkrTch(c){const a=S.assigns.find(a=>a.cls===c.id&&sub(a.subj)?.khas&&tch(a.tch));return tch(a?a.tch:c.gk)}
+const pkrClash=(tid,d,s,e)=>S.classes.find(c=>{if(pkrTch(c)?.id!==tid)return false;const p=pkrOf(c,d);return p&&p.s<e&&s<p.e});
 // Slot khas "ikut guru sebelumnya": guru waktu sebelum slot khas menyambung hingga tamat slot khas
 const follow=()=>S.khas.follow!==false;
 function extEnd(sl,p,len){const b=sl[p+len-1],nx=sl[p+len];return follow()&&nx&&nx.type==="k"&&nx.s===b.e?nx.e:b.e}
@@ -671,6 +676,7 @@ function staticBad(s,d,p,sl){
   if(e0>sl[p+s.len-1].e&&sub(s.a.subj)?.noKhas)return`${sub(s.a.subj).code} tidak boleh bersambung dengan ${S.khas.short}`;
   if(e0>sl[p+s.len-1].e)for(const id of tids(s.a))if(tch(id).noKhas)return`${tch(id).name} tidak boleh mengajar ${S.khas.short} (waktu sebelum ${S.khas.short})`;
   for(const id of tids(s.a))if(offAt(tch(id),d,s0,e0))return`${tch(id).name} tidak tersedia pada masa ini`;
+  for(const id of tids(s.a)){const pc=pkrClash(id,d,s0,e0);if(pc)return`${tch(id).name} mengajar PKR ${pc.name} pada masa ini`}
   return""}
 
 function buildOcc(){const ss=sessions(),byK={},C={},TI={},IV={},DS={};
@@ -1058,6 +1064,7 @@ function classKey(cid){const c=cls(cid),by=new Map();
   if(!rows.length)return"";
   const ks=S.subjects.find(x=>x.khas);if(follow()&&ks&&layoutOf(c).some(x=>x.type==="k"))
     rows.push(`<div class="kr" style="--c:${ks.color}"><b>${esc(S.khas.short)}</b><span>${esc(S.khas.label)}</span><span>Guru yang mengajar waktu sebelumnya</span></div>`);
+  {const pt=pkrTch(c);if(pt&&S.days.some((_,d)=>pkrOf(c,d)))rows.push(`<div class="kr" style="--c:#1f8a5b"><b>PKR</b><span>Pembentukan Karakter</span><span><b>${esc(pt.code)}</b> – ${esc(pt.name)}</span></div>`)}
   return`<div class="kkey"><h3>Guru yang mengajar</h3><div class="kg">${rows.join("")}</div></div>`}
 // Jadual kelas: lajur ikut pola masa kelas itu
 function classHTML(O,cid,inter){
@@ -1073,7 +1080,7 @@ function classHTML(O,cid,inter){
     return k?`<td class="rest zh" rowspan="${n}">${esc(Z.label.toUpperCase())}${k!==tm(Z.s,Z.e)?`<div class="tm">${k}</div>`:""}</td>`:`<td class="na" rowspan="${n}"></td>`};
   // Aktiviti pagi (perhimpunan, Yasin, Pembentukan Karakter) ada lajur sendiri dalam jadual
   const opens=S.days.map((_,d)=>O.slotsC(cid,d).open),hasA=opens.some(Boolean);
-  const aktCell=d=>{const o=opens[d];if(!o)return`<td class="na"></td>`;return`<td class="rest akt">${String(o.label).split("·").map(t=>t.replace(/\s*\d{1,2}[:.]\d{2}\s*[–-]\s*\d{1,2}[:.]\d{2}/,"").trim()).filter(Boolean).map(t=>`<div>${esc(/^PK$/i.test(t)?"Pembentukan Karakter":t)}</div>`).join("")}</td>`};
+  const aktCell=d=>{const o=opens[d];if(!o)return`<td class="na"></td>`;const pt=pkrTch(c);return`<td class="rest akt">${String(o.label).split("·").map(t=>t.replace(/\s*\d{1,2}[:.]\d{2}\s*[–-]\s*\d{1,2}[:.]\d{2}/,"").trim()).filter(Boolean).map(t=>PKR_RE.test(t)?`<div title="Pembentukan Karakter${pt?" – "+esc(pt.name):""}"><b>PKR</b><br>${esc(pt?.code||"?")}</div>`:`<div>${esc(t)}</div>`).join("")}</td>`};
   // Masa tidak ditulis dalam petak: baris masa diletak di atas hari yang waktunya berbeza
   const tKey=d=>{const x=O.slotsC(cid,d);return (x.open?x.open.s+"-"+x.open.e:"")+"|"+x.map(y=>y.s+"-"+y.e).join()+"|"+(x.rehat?x.rehat.s+"-"+x.rehat.e:"")};
   const hKey="|"+L.map(y=>y.s+"-"+y.e).join()+"|"+(R?R.s+"-"+R.e:"");
@@ -1131,6 +1138,9 @@ function teacherHTML(O,tid){const U=unitHead(),t=tch(tid);
       return{s:v.s,e:v.e,color:su.color,attrs:`data-jump="${k}"`,cls:S.place[k].lock?"lock":"",title:`${desc(s)} ${tm(v.s,v.e)}`,short:`${esc(su.code)} ${esc(kName(s.a))}`,
         html:`<div class="s">${esc(su.code)}${v.e>v.se?` + ${esc(S.khas.short)}`:""}</div><div class="t">${esc(kName(s.a))}</div>${tids(s.a).length>1?`<div class="t">bersama ${esc(tids(s.a).filter(x=>x!==tid).map(x=>tch(x).code).join(", "))}</div>`:""}<div class="t">${tm(v.s,v.e)}</div>`}});
     {const o=daySlots({tpl:S.templates[0]?.id},d,1).open;if(o)items.push({s:o.s,e:o.e,rest:true,cls:"rest",title:`${o.label} ${tm(o.s,o.e)}`,html:esc(o.label.split(/\s+/).pop()),short:esc(o.label.split(/\s+/).pop())})}
+    for(const c of S.classes){if(pkrTch(c)?.id!==tid)continue;const p=pkrOf(c,d);if(!p)continue;
+      for(let i=items.length-1;i>=0;i--)if(items[i].rest&&items[i].s<p.e&&p.s<items[i].e)items.splice(i,1);
+      items.push({s:p.s,e:p.e,color:"#1f8a5b",title:`PKR ${c.name} ${tm(p.s,p.e)}`,short:`PKR ${esc(c.name)}`,html:`<div class="s">PKR</div><div class="t">${esc(c.name)}</div><div class="t">${tm(p.s,p.e)}</div>`})}
     h+=`<tr><th class="dh">${esc(day.n)}${openTag(d)}</th>${unitRow(items,d,U,(dd,s,e)=>blockedAt(dd,s,e)||offAt(t,dd,s,e),false)}</tr>`});
   return h+"</tbody></table>"}
 function masterHTML(O,only){if(!S.classes.length)return`<p class="muted">Belum ada kelas.</p>`;const U=unitHead(),big=only!=null,days=S.days.map((_,d)=>d).filter(d=>!big||d===only);
