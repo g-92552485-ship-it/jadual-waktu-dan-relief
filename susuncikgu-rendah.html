@@ -338,7 +338,7 @@ table.g td.kc .t{font-size:10px;line-height:1.25;overflow-wrap:normal;word-break
       <button class="hcard" data-go="hubungi"><span class="ic" style="font-size:54px;display:grid;place-items:center">📞</span><span><h3>Hubungi Saya</h3><p>Ada sebarang masalah? Hubungi kami.</p></span></button>
     </div>
     <div class="upd"><a class="btn pri" href="https://drive.google.com/drive/folders/14MWXkijz7iX5t4YPMwgFQqq5UtK9LApK" target="_blank" rel="noopener noreferrer">⬇️ Muat turun versi terkini</a>
-      <span>Versi anda: <b>2.7</b> (26 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
+      <span>Versi anda: <b>2.8</b> (26 Dis 2026). Perlu internet. Sebelum tukar versi, tekan <b>Eksport sandaran</b> di Tetapan.</span></div>
   </section>
   <!-- ============ TETAPAN ============ -->
   <section id="tab-hubungi" hidden>
@@ -1314,13 +1314,15 @@ function parseRoz(buf){
   const zero=(p,n)=>{for(let i=0;i<n;i++)if(d[p+i]!==0)return false;return true};
   const subs=new Map(),teachers=[],classes=[],lessons=[];let lastSj=-1;
   for(let i=0;i+27<N;i++){
-    if(!(d[i+9]===0&&d[i+10]===1&&d[i+11]<=1&&zero(i+20,7)&&(d[i+27]===2||d[i+27]===0)))continue;
+    const png=d[i+9]===103&&d[i+8]===110&&d[i+7]===112&&d[i+6]===46;// subjek yang ada ikon .png
+    if(!((d[i+9]===0||png)&&d[i+10]===1&&d[i+11]<=1&&zero(i+20,7)&&(d[i+27]===2||d[i+27]===0)))continue;
+    let ikon=0;if(png)for(let L=5;L<80;L++)if(d[i+9-L]===L){ikon=L;break}
     const p=i+27;const[name,q]=str(p+1);const[short,r]=str(q);if(!name)continue;
     if(name==="CLASSTT"){const[nm,a]=str(r+0);const k=I(a+5);if(!short||k<1||k>60)continue;
       const gids=[];for(let j=0;j<k;j++)gids.push(I(a+9+4*j));classes.push({name:short,gids})}
-    else if(zero(r,14))teachers.push({name,code:short});
+    else if(zero(r,13)&&d[r+13]<=1&&zero(r+14,3))teachers.push({name,code:short});
     else if(d[r]===0&&I(r+1)===-1&&I(r+5)===0&&I(r+9)===-1){// ID subjek tidak sentiasa boleh dibaca (rekod berwarna lain panjang): rekod tersusun mengikut ID, jadi sambung nombor sebelumnya
-      const x=I(p-54);let id=x>=0&&x<500&&!subs.has(x)?x:lastSj+1;while(subs.has(id))id++;subs.set(id,{name,code:short});lastSj=id}
+      const x=I(p-54-ikon);let id=x>=0&&x<500&&!subs.has(x)?x:lastSj+1;while(subs.has(id))id++;subs.set(id,{name,code:short});lastSj=id}
   }
   // format aSc dengan medan "EduPage ID": nama guru berada 42 bait selepas label medan itu (tandaan rekod di atas tidak semua sepadan)
   const E=[];for(let i=0;i+60<N;i++){if(d[i]!==69||d[i+1]!==100||txt.decode(d.subarray(i,i+10))!=="EduPage ID")continue;
